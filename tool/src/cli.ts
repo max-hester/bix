@@ -10,6 +10,7 @@ import {
   compare,
   dnsRecord,
   fileName,
+  heldOf,
   keysFile,
   newKey,
   parse,
@@ -335,7 +336,7 @@ async function cmdVerify(a: Args): Promise<number> {
   const day = text(a.opt.today) ?? today()
   const v = verify(file, published, day)
   const held = text(a.opt.held)
-  const warnings = [...v.warnings, ...(held ? compare((await readBix(held)).file, file, v) : [])]
+  const warnings = [...v.warnings, ...(held ? compare(heldOf((await readBix(held)).file), file, v) : [])]
   if (a.opt.json) say(JSON.stringify({ ...v, warnings, name: fileName(file.payload) }, null, 2))
   else {
     say(`${RESULT_TEXT[v.result]}`)

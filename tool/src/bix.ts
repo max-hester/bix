@@ -638,33 +638,60 @@ export function verify(file: BixFile, published: Record<string, PublishedKey[] |
 const ibansOf = (p: BixPayload): string[] => (p.payment?.accounts ?? []).map((a) => a.iban).sort()
 
 /**
+ * What a receiver keeps of a file it took data from, to judge the next one (spec section 8).
+ * Small enough to store beside the partner's record.
+ */
+export interface BixHeld {
+  hash: string
+  revision: number
+  name: string
+  vatId?: string
+  ibans: string[]
+  /** "domain|key" of every signature that held. */
+  signers: string[]
+}
+
+/** The record to keep of a file. */
+export function heldOf(file: BixFile): BixHeld {
+  const p = file.payload
+  return {
+    hash: payloadHash(p),
+    revision: p.meta.revision,
+    name: p.entity.name,
+    ...(p.entity.vatId ? { vatId: p.entity.vatId } : {}),
+    ibans: ibansOf(p),
+    signers: (file.signatures ?? []).filter((s) => signatureHolds(file, s)).map((s) => `${s.domain}|${s.key}`),
+  }
+}
+
+/**
  * What a receiver should know before a new file replaces the one it holds for the same partner.
  *
  * The protection against a forged "our bank details have changed" is continuity of the signer:
  * the new file must be signed by a key that also signed the held one, or be confirmed by the
  * same domain. A `supersedes` link alone proves nothing, because anyone can copy a hash.
  */
-export function compare(held: BixFile, incoming: BixFile, incomingVerdict: Verdict): Warning[] {
+export function compare(held: BixHeld, incoming: BixFile, incomingVerdict: Verdict): Warning[] {
   const out: Warning[] = []
-  const a = held.payload
   const b = incoming.payload
-  const sameCompany = (a.entity.vatId && a.entity.vatId === b.entity.vatId) || a.entity.name === b.entity.name
-  if (!sameCompany) out.push({ code: 'other-company', text: `The held file is for ${a.entity.name}, the new one for ${b.entity.name}.` })
+  const hash = payloadHash(b)
+  const sameCompany = (held.vatId && held.vatId === b.entity.vatId) || held.name === b.entity.name
+  if (!sameCompany) out.push({ code: 'other-company', text: `The held file is for ${held.name}, the new one for ${b.entity.name}.` })
 
-  const heldKeys = new Set((held.signatures ?? []).filter((s) => signatureHolds(held, s)).map((s) => `${s.domain}|${s.key}`))
-  const heldDomains = new Set((held.signatures ?? []).filter((s) => signatureHolds(held, s)).map((s) => s.domain))
+  const heldKeys = new Set(held.signers)
+  const heldDomains = new Set(held.signers.map((s) => s.split('|')[0]))
   const sameKey = (incoming.signatures ?? []).some((s) => signatureHolds(incoming, s) && heldKeys.has(`${s.domain}|${s.key}`))
   const sameDomainConfirmed = incomingVerdict.signatures.some((s) => s.result === 'confirmed' && heldDomains.has(s.domain))
   const confirmedNow = incomingVerdict.result === 'confirmed'
   const continuity = incomingVerdict.result !== 'invalid' && (sameKey || sameDomainConfirmed)
 
-  const changed = canonical(ibansOf(a)) !== canonical(ibansOf(b))
+  const changed = canonical(held.ibans) !== canonical(ibansOf(b))
   if (changed && !continuity && !(confirmedNow && !heldDomains.size)) out.push({ code: 'iban-changed-unproven', text: 'The bank details differ from the file you hold, and the new file is not signed by the same sender. Confirm the change by phone, on a number you already know, before you pay.' })
   else if (changed) out.push({ code: 'iban-changed', text: 'The bank details differ from the file you hold. The new file comes from the same signer.' })
   if (!changed && heldDomains.size && !continuity) out.push({ code: 'signer-changed', text: 'The new file is not signed by the sender of the file you hold.' })
 
-  if (b.meta.revision < a.meta.revision || (b.meta.revision === a.meta.revision && payloadHash(a) !== payloadHash(b))) out.push({ code: 'older-revision', text: `The new file is revision ${b.meta.revision}; you hold revision ${a.meta.revision}.` })
-  else if (payloadHash(a) !== payloadHash(b) && b.meta.supersedes !== payloadHash(a)) out.push({ code: 'not-linked', text: 'The new file does not name the file you hold as its predecessor. A revision may be missing in between.' })
+  if (b.meta.revision < held.revision || (b.meta.revision === held.revision && held.hash !== hash)) out.push({ code: 'older-revision', text: `The new file is revision ${b.meta.revision}; you hold revision ${held.revision}.` })
+  else if (held.hash !== hash && b.meta.supersedes !== held.hash) out.push({ code: 'not-linked', text: 'The new file does not name the file you hold as its predecessor. A revision may be missing in between.' })
   return out
 }
 

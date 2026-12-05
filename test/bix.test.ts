@@ -16,6 +16,7 @@ import {
   compare,
   dnsRecord,
   fileName,
+  heldOf,
   hex,
   ibanValid,
   keysFile,
@@ -48,7 +49,7 @@ const vectors = JSON.parse(read('test/vectors.json')) as {
 const unhex = (s: string): Uint8Array => Uint8Array.from(s.match(/../g)!.map((b) => parseInt(b, 16)))
 const KEY = newKey(unhex(vectors.keys[0].seedHex))
 const OTHER = newKey(unhex(vectors.keys[1].seedHex))
-const GMBH = 'Muster-GmbH-29969bcd.bix'
+const GMBH = 'Muster-GmbH-211df962.bix'
 const published = (more: Partial<PublishedKey> = {}): Record<string, PublishedKey[]> => ({ 'muster-gmbh.example': [{ kid: KEY.kid, alg: 'Ed25519', key: KEY.public, from: '2026-12-01', ...more }] })
 const TODAY = '2026-12-06'
 
@@ -208,9 +209,9 @@ test('warnings: expired file, foreign addresses, declared domain', () => {
 
 test('a change of bank details: genuine and forged', () => {
   const held = load(`examples/signed/${GMBH}`)
-  const genuine = load('examples/revisions/genuine/Muster-GmbH-1364c298.bix')
-  const forged = load('examples/revisions/forged/Muster-GmbH-1364c298.bix')
-  const codes = (incoming: BixFile, p: Record<string, PublishedKey[] | null>): string[] => compare(held, incoming, verify(incoming, p, '2027-03-02')).map((w) => w.code)
+  const genuine = load('examples/revisions/genuine/Muster-GmbH-de7acf8e.bix')
+  const forged = load('examples/revisions/forged/Muster-GmbH-de7acf8e.bix')
+  const codes = (incoming: BixFile, p: Record<string, PublishedKey[] | null>): string[] => compare(heldOf(held), incoming, verify(incoming, p, '2027-03-02')).map((w) => w.code)
   assert.deepEqual(codes(genuine, {}), ['iban-changed'])
   assert.deepEqual(codes(genuine, published()), ['iban-changed'])
   // The forger copies everything, including the supersedes link, but cannot sign with the company key.
@@ -221,7 +222,7 @@ test('a change of bank details: genuine and forged', () => {
   assert.deepEqual(codes({ bix: '1.0', payload: forged.payload }, {}), ['iban-changed-unproven'])
   // The same file again: nothing to say. An old revision on top of a new one: said.
   assert.deepEqual(codes(held, {}), [])
-  assert.deepEqual(compare(genuine, held, verify(held, {}, TODAY)).map((w) => w.code), ['iban-changed', 'older-revision'])
+  assert.deepEqual(compare(heldOf(genuine), held, verify(held, {}, TODAY)).map((w) => w.code), ['iban-changed', 'older-revision'])
   // Key rotation: new key, but the domain confirms it.
   const rotated = sign({ bix: '1.0', payload: genuine.payload }, { domain: 'muster-gmbh.example', privateKey: OTHER.private, at: '2027-03-01T09:00:00Z' })
   assert.deepEqual(codes(rotated, { 'muster-gmbh.example': [{ kid: OTHER.kid, alg: 'Ed25519', key: OTHER.public }] }), ['iban-changed'])
@@ -258,7 +259,7 @@ test('PDF: attach beside an e-invoice XML, extract the same bytes', async () => 
   const bix = readFileSync(join(root, 'examples/signed', GMBH))
   const out = await attachBix(invoice, bix, GMBH, new Date('2026-12-05T10:00:00Z'))
   const files = await embeddedFiles(out)
-  assert.deepEqual(files.map((f) => f.name).sort(), ['Muster-GmbH-29969bcd.bix', 'factur-x.xml'])
+  assert.deepEqual(files.map((f) => f.name).sort(), ['Muster-GmbH-211df962.bix', 'factur-x.xml'])
   const found = await extractBix(out)
   assert.equal(found.length, 1)
   assert.deepEqual(Buffer.from(found[0].bytes), bix)
@@ -298,7 +299,7 @@ test('the command-line tool, end to end, against a local key server', async () =
     assert.equal((await bix('keygen', '--domain', 'muster-gmbh.example')).code, 1, 'a key file is not overwritten')
     assert.equal((await bix('sign', name, '--key', 'muster-gmbh.example.bixkey')).out.trim(), name)
     assert.equal((await bix('name', name)).out.trim(), name)
-    assert.equal((await bix('hash', name)).out.trim().slice(0, 8), '29969bcd')
+    assert.equal((await bix('hash', name)).out.trim().slice(0, 8), '211df962')
 
     assert.equal((await bix('verify', name, '--offline')).code, 2)
     assert.equal((await bix('verify', name)).code, 2, 'the server has no key file yet')
@@ -331,7 +332,7 @@ test('the command-line tool, end to end, against a local key server', async () =
     assert.deepEqual(readFileSync(join(outDir, name)), readFileSync(join(dir, name)))
 
     // A forged change of bank details against the held file.
-    copyFileSync(join(root, 'examples/revisions/forged/Muster-GmbH-1364c298.bix'), join(dir, 'forged.bix'))
+    copyFileSync(join(root, 'examples/revisions/forged/Muster-GmbH-de7acf8e.bix'), join(dir, 'forged.bix'))
     const forged = await bix('verify', 'forged.bix', '--held', name, '--offline')
     assert.match(forged.out, /Confirm the change by phone/)
 

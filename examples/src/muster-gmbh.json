@@ -27,8 +27,8 @@
   },
   "payment": {
     "accounts": [
-      { "iban": "DE89370400440532013000", "bic": "COBADEFFXXX", "holder": "Muster GmbH", "bank": "Commerzbank", "currency": "EUR", "default": true },
-      { "iban": "DE02500105170137075030", "holder": "Muster GmbH", "bank": "ING", "purpose": "Lastschriften" }
+      { "iban": "DE89370400440532013000", "bic": "COBADEFFXXX", "holder": "Muster GmbH", "bank": "Musterbank Berlin", "currency": "EUR", "default": true },
+      { "iban": "DE02500105170137075030", "holder": "Muster GmbH", "bank": "Beispielbank", "purpose": "Lastschriften" }
     ],
     "creditorId": "DE98ZZZ09999999999",
     "termsDays": 14

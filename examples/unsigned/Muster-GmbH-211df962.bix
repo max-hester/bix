@@ -2,11 +2,10 @@
   "bix": "1.0",
   "payload": {
     "meta": {
-      "issued": "2027-03-01",
-      "revision": 2,
+      "issued": "2026-12-05",
+      "revision": 1,
       "validUntil": "2027-12-31",
-      "language": "de",
-      "supersedes": "29969bcd0c92971f3c9221a9bd065e69228913fac6da8921f3ec820931613dae"
+      "language": "de"
     },
     "entity": {
       "name": "Muster GmbH",
@@ -61,10 +60,18 @@
     "payment": {
       "accounts": [
         {
-          "iban": "DE02120300000000202051",
-          "bic": "BYLADEM1001",
+          "iban": "DE89370400440532013000",
+          "bic": "COBADEFFXXX",
           "holder": "Muster GmbH",
+          "bank": "Musterbank Berlin",
+          "currency": "EUR",
           "default": true
+        },
+        {
+          "iban": "DE02500105170137075030",
+          "holder": "Muster GmbH",
+          "bank": "Beispielbank",
+          "purpose": "Lastschriften"
         }
       ],
       "creditorId": "DE98ZZZ09999999999",
@@ -113,15 +120,5 @@
     "ext": {
       "example.muster-gmbh.oeffnungszeiten": "Mo-Fr 8-17 Uhr"
     }
-  },
-  "signatures": [
-    {
-      "alg": "Ed25519",
-      "domain": "muster-gmbh.example",
-      "kid": "56475aa75463474c",
-      "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
-      "at": "2027-03-01T09:00:00Z",
-      "sig": "RRYGXWs9U1Hetww7qGbBTTZur6BwqUw92hTGlWXjaYBvsliH729PkBWTFC2ZYXdttF5Lt9wHHbnQhEvgN9sZDg"
-    }
-  ]
+  }
 }

@@ -6,7 +6,7 @@
       "revision": 2,
       "validUntil": "2027-12-31",
       "language": "de",
-      "supersedes": "29969bcd0c92971f3c9221a9bd065e69228913fac6da8921f3ec820931613dae"
+      "supersedes": "211df962142520ab7920f7a0b6ed042bd3337dfa03246f00ee6af9aa752e0ecb"
     },
     "entity": {
       "name": "Muster GmbH",
@@ -121,7 +121,7 @@
       "kid": "24f6ed6acbfe1009",
       "key": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
       "at": "2027-03-01T09:00:00Z",
-      "sig": "mfJ8SPi8VpUYvOn8_ZDmNTrfp2Pbjuv00swzJvP6NLzXa36dKn3C2iatoDHKr3TCnypCRREdo69nJPGpNAI7Dg"
+      "sig": "DWPwqUgn2bBYh0NmcqyIURT6wk4vfjZx3vzo4dokGXzAzJjCiUrhcId6NhnDjDsYjC4ZTE8jGnIKKbKiOLsSAA"
     }
   ]
 }

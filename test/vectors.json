@@ -136,14 +136,14 @@
               "iban": "DE89370400440532013000",
               "bic": "COBADEFFXXX",
               "holder": "Muster GmbH",
-              "bank": "Commerzbank",
+              "bank": "Musterbank Berlin",
               "currency": "EUR",
               "default": true
             },
             {
               "iban": "DE02500105170137075030",
               "holder": "Muster GmbH",
-              "bank": "ING",
+              "bank": "Beispielbank",
               "purpose": "Lastschriften"
             }
           ],
@@ -194,18 +194,18 @@
           "example.muster-gmbh.oeffnungszeiten": "Mo-Fr 8-17 Uhr"
         }
       },
-      "canonical": "{\"channels\":{\"email\":\"info@muster-gmbh.example\",\"phone\":\"+49 30 1234567-0\",\"website\":\"https://www.muster-gmbh.example\"},\"contacts\":[{\"email\":\"buchhaltung@muster-gmbh.example\",\"languages\":[\"de\",\"en\"],\"phone\":\"+49 30 1234567-20\",\"role\":\"invoicing\"},{\"email\":\"kreditoren@muster-gmbh.example\",\"name\":\"Max Beispiel\",\"role\":\"payables\"},{\"email\":\"datenschutz@muster-gmbh.example\",\"role\":\"privacy\"}],\"einvoice\":{\"receive\":{\"email\":\"rechnung@muster-gmbh.example\",\"formats\":[\"xrechnung-cii\",\"xrechnung-ubl\",\"zugferd-en16931\"],\"note\":\"Bitte die Bestellnummer als Käuferreferenz angeben.\",\"peppolId\":\"9930:de123456789\"},\"send\":{\"formats\":[\"zugferd-en16931\"]}},\"entity\":{\"address\":{\"city\":\"Berlin\",\"country\":\"DE\",\"line1\":\"Musterstraße 12\",\"line2\":\"Hinterhaus\",\"postCode\":\"10115\"},\"businessId\":\"DE123456789-00001\",\"ids\":[{\"id\":\"4012345000009\",\"scheme\":\"GLN\"},{\"id\":\"5299000000000000EX42\",\"scheme\":\"LEI\"}],\"legalForm\":\"GmbH\",\"legalNotice\":\"Geschäftsführerin: Erika Mustermann. Sitz der Gesellschaft: Berlin.\",\"name\":\"Muster GmbH\",\"register\":{\"court\":\"Amtsgericht Charlottenburg\",\"number\":\"HRB 123456 B\"},\"representatives\":[\"Erika Mustermann\"],\"taxNumber\":\"30/123/45678\",\"tradingName\":\"Muster Haustechnik\",\"vatId\":\"DE123456789\"},\"ext\":{\"example.muster-gmbh.oeffnungszeiten\":\"Mo-Fr 8-17 Uhr\"},\"meta\":{\"issued\":\"2026-12-05\",\"language\":\"de\",\"revision\":1,\"validUntil\":\"2027-12-31\"},\"payment\":{\"accounts\":[{\"bank\":\"Commerzbank\",\"bic\":\"COBADEFFXXX\",\"currency\":\"EUR\",\"default\":true,\"holder\":\"Muster GmbH\",\"iban\":\"DE89370400440532013000\"},{\"bank\":\"ING\",\"holder\":\"Muster GmbH\",\"iban\":\"DE02500105170137075030\",\"purpose\":\"Lastschriften\"}],\"creditorId\":\"DE98ZZZ09999999999\",\"termsDays\":14},\"trust\":{\"domain\":\"muster-gmbh.example\",\"evidence\":[{\"id\":\"Amtsgericht Charlottenburg HRB 123456 B\",\"type\":\"register\",\"url\":\"https://www.handelsregister.de\"},{\"id\":\"DE123456789\",\"type\":\"vies\",\"url\":\"https://ec.europa.eu/taxation_customs/vies/\"}]}}",
-      "hash": "29969bcd0c92971f3c9221a9bd065e69228913fac6da8921f3ec820931613dae",
-      "fileName": "Muster-GmbH-29969bcd.bix",
+      "canonical": "{\"channels\":{\"email\":\"info@muster-gmbh.example\",\"phone\":\"+49 30 1234567-0\",\"website\":\"https://www.muster-gmbh.example\"},\"contacts\":[{\"email\":\"buchhaltung@muster-gmbh.example\",\"languages\":[\"de\",\"en\"],\"phone\":\"+49 30 1234567-20\",\"role\":\"invoicing\"},{\"email\":\"kreditoren@muster-gmbh.example\",\"name\":\"Max Beispiel\",\"role\":\"payables\"},{\"email\":\"datenschutz@muster-gmbh.example\",\"role\":\"privacy\"}],\"einvoice\":{\"receive\":{\"email\":\"rechnung@muster-gmbh.example\",\"formats\":[\"xrechnung-cii\",\"xrechnung-ubl\",\"zugferd-en16931\"],\"note\":\"Bitte die Bestellnummer als Käuferreferenz angeben.\",\"peppolId\":\"9930:de123456789\"},\"send\":{\"formats\":[\"zugferd-en16931\"]}},\"entity\":{\"address\":{\"city\":\"Berlin\",\"country\":\"DE\",\"line1\":\"Musterstraße 12\",\"line2\":\"Hinterhaus\",\"postCode\":\"10115\"},\"businessId\":\"DE123456789-00001\",\"ids\":[{\"id\":\"4012345000009\",\"scheme\":\"GLN\"},{\"id\":\"5299000000000000EX42\",\"scheme\":\"LEI\"}],\"legalForm\":\"GmbH\",\"legalNotice\":\"Geschäftsführerin: Erika Mustermann. Sitz der Gesellschaft: Berlin.\",\"name\":\"Muster GmbH\",\"register\":{\"court\":\"Amtsgericht Charlottenburg\",\"number\":\"HRB 123456 B\"},\"representatives\":[\"Erika Mustermann\"],\"taxNumber\":\"30/123/45678\",\"tradingName\":\"Muster Haustechnik\",\"vatId\":\"DE123456789\"},\"ext\":{\"example.muster-gmbh.oeffnungszeiten\":\"Mo-Fr 8-17 Uhr\"},\"meta\":{\"issued\":\"2026-12-05\",\"language\":\"de\",\"revision\":1,\"validUntil\":\"2027-12-31\"},\"payment\":{\"accounts\":[{\"bank\":\"Musterbank Berlin\",\"bic\":\"COBADEFFXXX\",\"currency\":\"EUR\",\"default\":true,\"holder\":\"Muster GmbH\",\"iban\":\"DE89370400440532013000\"},{\"bank\":\"Beispielbank\",\"holder\":\"Muster GmbH\",\"iban\":\"DE02500105170137075030\",\"purpose\":\"Lastschriften\"}],\"creditorId\":\"DE98ZZZ09999999999\",\"termsDays\":14},\"trust\":{\"domain\":\"muster-gmbh.example\",\"evidence\":[{\"id\":\"Amtsgericht Charlottenburg HRB 123456 B\",\"type\":\"register\",\"url\":\"https://www.handelsregister.de\"},{\"id\":\"DE123456789\",\"type\":\"vies\",\"url\":\"https://ec.europa.eu/taxation_customs/vies/\"}]}}",
+      "hash": "211df962142520ab7920f7a0b6ed042bd3337dfa03246f00ee6af9aa752e0ecb",
+      "fileName": "Muster-GmbH-211df962.bix",
       "signature": {
         "alg": "Ed25519",
         "domain": "muster-gmbh.example",
         "kid": "56475aa75463474c",
         "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
         "at": "2026-12-05T10:00:00Z",
-        "sig": "qS0y6MhntinqN7LsQEr9ZOny5tdTDZjd49_D31fI551FyaTcKQjhpnKWjrb4JYGo3fAusPWNHVPr-UwbMk9MDA"
+        "sig": "YwGR-3IMEnhmnGE31_oHtgm7zCS4GaQsN3PW3hD21PRosFSsQf8n7gzOvOPZw4759gaes1QIxN3JtSTFCkP_Dg"
       },
-      "signedMessageHex": "424958310a7b22616c67223a2245643235353139222c226174223a22323032362d31322d30355431303a30303a30305a222c22646f6d61696e223a226d75737465722d676d62682e6578616d706c65222c2268617368223a2232393936396263643063393239373166336339323231613962643036356536393232383931336661633664613839323166336563383230393331363133646165222c226b6579223a2241364548765f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d6267222c226b6964223a2235363437356161373534363334373463227d"
+      "signedMessageHex": "424958310a7b22616c67223a2245643235353139222c226174223a22323032362d31322d30355431303a30303a30305a222c22646f6d61696e223a226d75737465722d676d62682e6578616d706c65222c2268617368223a2232313164663936323134323532306162373932306637613062366564303432626433333337646661303332343666303065653661663961613735326530656362222c226b6579223a2241364548765f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d6267222c226b6964223a2235363437356161373534363334373463227d"
     },
     {
       "name": "stadt-musterstadt",

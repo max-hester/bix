@@ -60,17 +60,17 @@
     "payment": {
       "accounts": [
         {
-          "iban": "DE02120300000000202051",
+          "iban": "DE89370400440532013000",
           "bic": "COBADEFFXXX",
           "holder": "Muster GmbH",
-          "bank": "Commerzbank",
+          "bank": "Musterbank Berlin",
           "currency": "EUR",
           "default": true
         },
         {
           "iban": "DE02500105170137075030",
           "holder": "Muster GmbH",
-          "bank": "ING",
+          "bank": "Beispielbank",
           "purpose": "Lastschriften"
         }
       ],
@@ -128,7 +128,7 @@
       "kid": "56475aa75463474c",
       "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
       "at": "2026-12-05T10:00:00Z",
-      "sig": "qS0y6MhntinqN7LsQEr9ZOny5tdTDZjd49_D31fI551FyaTcKQjhpnKWjrb4JYGo3fAusPWNHVPr-UwbMk9MDA"
+      "sig": "YwGR-3IMEnhmnGE31_oHtgm7zCS4GaQsN3PW3hD21PRosFSsQf8n7gzOvOPZw4759gaes1QIxN3JtSTFCkP_Dg"
     }
   ]
 }

@@ -39,7 +39,7 @@ imprint and a trust check.
 
 - JSON inside, `.bix` outside.
 - The content hash is SHA-256 over the payload in canonical JSON (RFC 8785).
-- The default file name is the company name plus the first eight digits of that hash: `Muster-GmbH-29969bcd.bix`. Signing does not change it.
+- The default file name is the company name plus the first eight digits of that hash: `Muster-GmbH-211df962.bix`. Signing does not change it.
 - Signatures are Ed25519. The company publishes its public key at `https://<domain>/.well-known/bix-keys.json`, or in a DNS TXT record.
 - A check ends in one of four results: valid and confirmed by the domain, valid with an unknown key, unsigned, invalid.
 
