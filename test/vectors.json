@@ -1,0 +1,314 @@
+{
+  "about": "BIX 1.0 test vectors. The keys are public test keys; a signature made with them proves nothing.",
+  "keys": [
+    {
+      "seedHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "public": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "kid": "56475aa75463474c"
+    },
+    {
+      "seedHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "public": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+      "kid": "24f6ed6acbfe1009"
+    }
+  ],
+  "cases": [
+    {
+      "name": "einzelunternehmen",
+      "payload": {
+        "meta": {
+          "issued": "2026-12-05",
+          "revision": 1
+        },
+        "entity": {
+          "name": "Erika Mustermann Übersetzungen",
+          "legalForm": "Einzelunternehmen",
+          "address": {
+            "line1": "Beispielweg 3",
+            "postCode": "50667",
+            "city": "Köln",
+            "country": "DE"
+          },
+          "taxNumber": "214/5678/1234",
+          "smallBusiness": true
+        },
+        "einvoice": {
+          "receive": {
+            "formats": [
+              "zugferd-en16931",
+              "xrechnung-cii"
+            ],
+            "email": "post@mustermann-uebersetzungen.example"
+          }
+        },
+        "payment": {
+          "accounts": [
+            {
+              "iban": "DE02120300000000202051",
+              "bic": "BYLADEM1001",
+              "holder": "Erika Mustermann"
+            }
+          ]
+        },
+        "channels": {
+          "email": "post@mustermann-uebersetzungen.example",
+          "phone": "+49 221 555 01 23"
+        },
+        "trust": {
+          "domain": "mustermann-uebersetzungen.example"
+        }
+      },
+      "canonical": "{\"channels\":{\"email\":\"post@mustermann-uebersetzungen.example\",\"phone\":\"+49 221 555 01 23\"},\"einvoice\":{\"receive\":{\"email\":\"post@mustermann-uebersetzungen.example\",\"formats\":[\"zugferd-en16931\",\"xrechnung-cii\"]}},\"entity\":{\"address\":{\"city\":\"Köln\",\"country\":\"DE\",\"line1\":\"Beispielweg 3\",\"postCode\":\"50667\"},\"legalForm\":\"Einzelunternehmen\",\"name\":\"Erika Mustermann Übersetzungen\",\"smallBusiness\":true,\"taxNumber\":\"214/5678/1234\"},\"meta\":{\"issued\":\"2026-12-05\",\"revision\":1},\"payment\":{\"accounts\":[{\"bic\":\"BYLADEM1001\",\"holder\":\"Erika Mustermann\",\"iban\":\"DE02120300000000202051\"}]},\"trust\":{\"domain\":\"mustermann-uebersetzungen.example\"}}",
+      "hash": "f57fff507c9461d0c60860bbd608e552e98fb1d82e81772cd8402f9c3469db86",
+      "fileName": "Erika-Mustermann-Uebersetzungen-f57fff50.bix",
+      "signature": {
+        "alg": "Ed25519",
+        "domain": "mustermann-uebersetzungen.example",
+        "kid": "56475aa75463474c",
+        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+        "at": "2026-12-05T10:00:00Z",
+        "sig": "Xr2yi_7FH3M5dxF6EEVnbRStfMPA4aeuV5eqILWBpBAYeG5kX5LlU1XGHjWMxIprAsrY53bfqagtyTafSF0yAw"
+      },
+      "signedMessageHex": "424958310a7b22616c67223a2245643235353139222c226174223a22323032362d31322d30355431303a30303a30305a222c22646f6d61696e223a226d75737465726d616e6e2d75656265727365747a756e67656e2e6578616d706c65222c2268617368223a2266353766666635303763393436316430633630383630626264363038653535326539386662316438326538313737326364383430326639633334363964623836222c226b6579223a2241364548765f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d6267222c226b6964223a2235363437356161373534363334373463227d"
+    },
+    {
+      "name": "muster-gmbh",
+      "payload": {
+        "meta": {
+          "issued": "2026-12-05",
+          "revision": 1,
+          "validUntil": "2027-12-31",
+          "language": "de"
+        },
+        "entity": {
+          "name": "Muster GmbH",
+          "tradingName": "Muster Haustechnik",
+          "legalForm": "GmbH",
+          "address": {
+            "line1": "Musterstraße 12",
+            "line2": "Hinterhaus",
+            "postCode": "10115",
+            "city": "Berlin",
+            "country": "DE"
+          },
+          "vatId": "DE123456789",
+          "taxNumber": "30/123/45678",
+          "businessId": "DE123456789-00001",
+          "register": {
+            "court": "Amtsgericht Charlottenburg",
+            "number": "HRB 123456 B"
+          },
+          "legalNotice": "Geschäftsführerin: Erika Mustermann. Sitz der Gesellschaft: Berlin.",
+          "representatives": [
+            "Erika Mustermann"
+          ],
+          "ids": [
+            {
+              "scheme": "GLN",
+              "id": "4012345000009"
+            },
+            {
+              "scheme": "LEI",
+              "id": "5299000000000000EX42"
+            }
+          ]
+        },
+        "einvoice": {
+          "receive": {
+            "formats": [
+              "xrechnung-cii",
+              "xrechnung-ubl",
+              "zugferd-en16931"
+            ],
+            "email": "rechnung@muster-gmbh.example",
+            "peppolId": "9930:de123456789",
+            "note": "Bitte die Bestellnummer als Käuferreferenz angeben."
+          },
+          "send": {
+            "formats": [
+              "zugferd-en16931"
+            ]
+          }
+        },
+        "payment": {
+          "accounts": [
+            {
+              "iban": "DE89370400440532013000",
+              "bic": "COBADEFFXXX",
+              "holder": "Muster GmbH",
+              "bank": "Commerzbank",
+              "currency": "EUR",
+              "default": true
+            },
+            {
+              "iban": "DE02500105170137075030",
+              "holder": "Muster GmbH",
+              "bank": "ING",
+              "purpose": "Lastschriften"
+            }
+          ],
+          "creditorId": "DE98ZZZ09999999999",
+          "termsDays": 14
+        },
+        "contacts": [
+          {
+            "role": "invoicing",
+            "email": "buchhaltung@muster-gmbh.example",
+            "phone": "+49 30 1234567-20",
+            "languages": [
+              "de",
+              "en"
+            ]
+          },
+          {
+            "role": "payables",
+            "name": "Max Beispiel",
+            "email": "kreditoren@muster-gmbh.example"
+          },
+          {
+            "role": "privacy",
+            "email": "datenschutz@muster-gmbh.example"
+          }
+        ],
+        "channels": {
+          "website": "https://www.muster-gmbh.example",
+          "email": "info@muster-gmbh.example",
+          "phone": "+49 30 1234567-0"
+        },
+        "trust": {
+          "domain": "muster-gmbh.example",
+          "evidence": [
+            {
+              "type": "register",
+              "url": "https://www.handelsregister.de",
+              "id": "Amtsgericht Charlottenburg HRB 123456 B"
+            },
+            {
+              "type": "vies",
+              "url": "https://ec.europa.eu/taxation_customs/vies/",
+              "id": "DE123456789"
+            }
+          ]
+        },
+        "ext": {
+          "example.muster-gmbh.oeffnungszeiten": "Mo-Fr 8-17 Uhr"
+        }
+      },
+      "canonical": "{\"channels\":{\"email\":\"info@muster-gmbh.example\",\"phone\":\"+49 30 1234567-0\",\"website\":\"https://www.muster-gmbh.example\"},\"contacts\":[{\"email\":\"buchhaltung@muster-gmbh.example\",\"languages\":[\"de\",\"en\"],\"phone\":\"+49 30 1234567-20\",\"role\":\"invoicing\"},{\"email\":\"kreditoren@muster-gmbh.example\",\"name\":\"Max Beispiel\",\"role\":\"payables\"},{\"email\":\"datenschutz@muster-gmbh.example\",\"role\":\"privacy\"}],\"einvoice\":{\"receive\":{\"email\":\"rechnung@muster-gmbh.example\",\"formats\":[\"xrechnung-cii\",\"xrechnung-ubl\",\"zugferd-en16931\"],\"note\":\"Bitte die Bestellnummer als Käuferreferenz angeben.\",\"peppolId\":\"9930:de123456789\"},\"send\":{\"formats\":[\"zugferd-en16931\"]}},\"entity\":{\"address\":{\"city\":\"Berlin\",\"country\":\"DE\",\"line1\":\"Musterstraße 12\",\"line2\":\"Hinterhaus\",\"postCode\":\"10115\"},\"businessId\":\"DE123456789-00001\",\"ids\":[{\"id\":\"4012345000009\",\"scheme\":\"GLN\"},{\"id\":\"5299000000000000EX42\",\"scheme\":\"LEI\"}],\"legalForm\":\"GmbH\",\"legalNotice\":\"Geschäftsführerin: Erika Mustermann. Sitz der Gesellschaft: Berlin.\",\"name\":\"Muster GmbH\",\"register\":{\"court\":\"Amtsgericht Charlottenburg\",\"number\":\"HRB 123456 B\"},\"representatives\":[\"Erika Mustermann\"],\"taxNumber\":\"30/123/45678\",\"tradingName\":\"Muster Haustechnik\",\"vatId\":\"DE123456789\"},\"ext\":{\"example.muster-gmbh.oeffnungszeiten\":\"Mo-Fr 8-17 Uhr\"},\"meta\":{\"issued\":\"2026-12-05\",\"language\":\"de\",\"revision\":1,\"validUntil\":\"2027-12-31\"},\"payment\":{\"accounts\":[{\"bank\":\"Commerzbank\",\"bic\":\"COBADEFFXXX\",\"currency\":\"EUR\",\"default\":true,\"holder\":\"Muster GmbH\",\"iban\":\"DE89370400440532013000\"},{\"bank\":\"ING\",\"holder\":\"Muster GmbH\",\"iban\":\"DE02500105170137075030\",\"purpose\":\"Lastschriften\"}],\"creditorId\":\"DE98ZZZ09999999999\",\"termsDays\":14},\"trust\":{\"domain\":\"muster-gmbh.example\",\"evidence\":[{\"id\":\"Amtsgericht Charlottenburg HRB 123456 B\",\"type\":\"register\",\"url\":\"https://www.handelsregister.de\"},{\"id\":\"DE123456789\",\"type\":\"vies\",\"url\":\"https://ec.europa.eu/taxation_customs/vies/\"}]}}",
+      "hash": "29969bcd0c92971f3c9221a9bd065e69228913fac6da8921f3ec820931613dae",
+      "fileName": "Muster-GmbH-29969bcd.bix",
+      "signature": {
+        "alg": "Ed25519",
+        "domain": "muster-gmbh.example",
+        "kid": "56475aa75463474c",
+        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+        "at": "2026-12-05T10:00:00Z",
+        "sig": "qS0y6MhntinqN7LsQEr9ZOny5tdTDZjd49_D31fI551FyaTcKQjhpnKWjrb4JYGo3fAusPWNHVPr-UwbMk9MDA"
+      },
+      "signedMessageHex": "424958310a7b22616c67223a2245643235353139222c226174223a22323032362d31322d30355431303a30303a30305a222c22646f6d61696e223a226d75737465722d676d62682e6578616d706c65222c2268617368223a2232393936396263643063393239373166336339323231613962643036356536393232383931336661633664613839323166336563383230393331363133646165222c226b6579223a2241364548765f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d6267222c226b6964223a2235363437356161373534363334373463227d"
+    },
+    {
+      "name": "stadt-musterstadt",
+      "payload": {
+        "meta": {
+          "issued": "2026-12-05",
+          "revision": 1,
+          "language": "de"
+        },
+        "entity": {
+          "name": "Stadt Musterstadt",
+          "legalForm": "Körperschaft des öffentlichen Rechts",
+          "address": {
+            "line1": "Rathausplatz 1",
+            "postCode": "01067",
+            "city": "Musterstadt",
+            "subdivision": "Sachsen",
+            "country": "DE"
+          },
+          "vatId": "DE987654321"
+        },
+        "einvoice": {
+          "receive": {
+            "formats": [
+              "xrechnung-ubl",
+              "xrechnung-cii"
+            ],
+            "peppolId": "0204:04011000-1234512345-06",
+            "leitwegId": "04011000-1234512345-06",
+            "buyerReference": "04011000-1234512345-06",
+            "note": "Rechnungen nur als XRechnung über Peppol oder das Landesportal."
+          }
+        },
+        "contacts": [
+          {
+            "role": "payables",
+            "email": "rechnungseingang@musterstadt.example",
+            "phone": "+49 351 000 00 10"
+          }
+        ],
+        "channels": {
+          "website": "https://www.musterstadt.example"
+        },
+        "trust": {
+          "domain": "musterstadt.example"
+        }
+      },
+      "canonical": "{\"channels\":{\"website\":\"https://www.musterstadt.example\"},\"contacts\":[{\"email\":\"rechnungseingang@musterstadt.example\",\"phone\":\"+49 351 000 00 10\",\"role\":\"payables\"}],\"einvoice\":{\"receive\":{\"buyerReference\":\"04011000-1234512345-06\",\"formats\":[\"xrechnung-ubl\",\"xrechnung-cii\"],\"leitwegId\":\"04011000-1234512345-06\",\"note\":\"Rechnungen nur als XRechnung über Peppol oder das Landesportal.\",\"peppolId\":\"0204:04011000-1234512345-06\"}},\"entity\":{\"address\":{\"city\":\"Musterstadt\",\"country\":\"DE\",\"line1\":\"Rathausplatz 1\",\"postCode\":\"01067\",\"subdivision\":\"Sachsen\"},\"legalForm\":\"Körperschaft des öffentlichen Rechts\",\"name\":\"Stadt Musterstadt\",\"vatId\":\"DE987654321\"},\"meta\":{\"issued\":\"2026-12-05\",\"language\":\"de\",\"revision\":1},\"trust\":{\"domain\":\"musterstadt.example\"}}",
+      "hash": "8ea1a226a7ad7ec0748e21ad80e4649f1bba2d1fa947a4e3e3562406f4465ca4",
+      "fileName": "Stadt-Musterstadt-8ea1a226.bix",
+      "signature": {
+        "alg": "Ed25519",
+        "domain": "musterstadt.example",
+        "kid": "56475aa75463474c",
+        "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+        "at": "2026-12-05T10:00:00Z",
+        "sig": "-Ka0SAfETO2xDwk6OH_7oTkH470e-9TqbrlfGLHamUc9eE6YJhp9JTR9fw7eO7t9_NxnYMsOE3wiGS0QxyIPCQ"
+      },
+      "signedMessageHex": "424958310a7b22616c67223a2245643235353139222c226174223a22323032362d31322d30355431303a30303a30305a222c22646f6d61696e223a226d757374657273746164742e6578616d706c65222c2268617368223a2238656131613232366137616437656330373438653231616438306534363439663162626132643166613934376134653365333536323430366634343635636134222c226b6579223a2241364548765f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d6267222c226b6964223a2235363437356161373534363334373463227d"
+    },
+    {
+      "name": "hard-strings",
+      "payload": {
+        "meta": {
+          "issued": "2026-12-05",
+          "revision": 7
+        },
+        "entity": {
+          "name": "Søren & Żółć \"Æther\" S.à r.l.",
+          "address": {
+            "line1": "Rue de l’Église 5\tBât. B",
+            "city": "Luxembourg",
+            "country": "LU"
+          }
+        },
+        "ext": {
+          "example.test": {
+            "😀": "astral key",
+            "￮": "high basic-plane key",
+            "a": [
+              1,
+              0,
+              -5,
+              true,
+              false,
+              null
+            ],
+            "back\\slash": "line\nfeed \"quoted\" \u0001  é"
+          }
+        }
+      },
+      "canonical": "{\"entity\":{\"address\":{\"city\":\"Luxembourg\",\"country\":\"LU\",\"line1\":\"Rue de l’Église 5\\tBât. B\"},\"name\":\"Søren & Żółć \\\"Æther\\\" S.à r.l.\"},\"ext\":{\"example.test\":{\"a\":[1,0,-5,true,false,null],\"back\\\\slash\":\"line\\nfeed \\\"quoted\\\" \\u0001  é\",\"😀\":\"astral key\",\"￮\":\"high basic-plane key\"}},\"meta\":{\"issued\":\"2026-12-05\",\"revision\":7}}",
+      "hash": "230031389995c295200614bebfd72617b73d224e8c750e534cdf6a4663a2cb8e",
+      "fileName": "Soren-Zolc-Aether-S-a-r-l-23003138.bix",
+      "signature": {
+        "alg": "Ed25519",
+        "domain": "hard.example",
+        "kid": "24f6ed6acbfe1009",
+        "key": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc",
+        "at": "2026-12-05T10:00:00Z",
+        "sig": "m6fFCmI8XBkbeKnojFeHSbuIGMYJFhdyqJ-U5znqXnM5dJRlR4qKr_No0H41D-5FDbaIMUjNs0IJZMAuHXf4Bw"
+      },
+      "signedMessageHex": "424958310a7b22616c67223a2245643235353139222c226174223a22323032362d31322d30355431303a30303a30305a222c22646f6d61696e223a22686172642e6578616d706c65222c2268617368223a2232333030333133383939393563323935323030363134626562666437323631376237336432323465386337353065353334636466366134363633613263623865222c226b6579223a224b61793634554738797643794c6871553030304c787a5965556d304c5f684c496c3553386b794b57626463222c226b6964223a2232346636656436616362666531303039227d"
+    }
+  ]
+}

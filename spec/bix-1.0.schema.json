@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bix:1.0:schema",
+  "title": "BIX 1.0 -- Business Identity Exchange",
+  "type": "object",
+  "required": [
+    "bix",
+    "payload"
+  ],
+  "properties": {
+    "bix": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "payload": {
+      "$ref": "#/$defs/payload"
+    },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/signature"
+      },
+      "maxItems": 16
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
+    "domain": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$"
+    },
+    "email": {
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^\\+[0-9][0-9 ()/-]{4,30}$"
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "address": {
+      "type": "object",
+      "required": [
+        "line1",
+        "city",
+        "country"
+      ],
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "line3": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "postCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "subdivision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "country": {
+          "$ref": "#/$defs/country"
+        }
+      },
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "name",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "tradingName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "legalForm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "vatId": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[A-Z0-9+*]{2,12}$"
+        },
+        "taxNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "register": {
+          "type": "object",
+          "required": [
+            "number"
+          ],
+          "properties": {
+            "court": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "number": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "additionalProperties": false
+        },
+        "smallBusiness": {
+          "type": "boolean"
+        },
+        "legalNotice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "representatives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scheme",
+              "id"
+            ],
+            "properties": {
+              "scheme": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,19}$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "account": {
+      "type": "object",
+      "required": [
+        "iban"
+      ],
+      "properties": {
+        "iban": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"
+        },
+        "bic": {
+          "type": "string",
+          "pattern": "^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+        },
+        "holder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "bank": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "default": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "invoicing",
+            "payables",
+            "receivables",
+            "purchasing",
+            "sales",
+            "management",
+            "privacy",
+            "support",
+            "general",
+            "other"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "email": {
+          "$ref": "#/$defs/email"
+        },
+        "phone": {
+          "$ref": "#/$defs/phone"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/language"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "meta",
+        "entity"
+      ],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": [
+            "issued",
+            "revision"
+          ],
+          "properties": {
+            "issued": {
+              "$ref": "#/$defs/date"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999
+            },
+            "validUntil": {
+              "$ref": "#/$defs/date"
+            },
+            "supersedes": {
+              "$ref": "#/$defs/hash"
+            },
+            "language": {
+              "$ref": "#/$defs/language"
+            }
+          },
+          "additionalProperties": false
+        },
+        "entity": {
+          "$ref": "#/$defs/entity"
+        },
+        "einvoice": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "receive": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "formats": {
+                  "$ref": "#/$defs/formats"
+                },
+                "email": {
+                  "$ref": "#/$defs/email"
+                },
+                "peppolId": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^[0-9]{4}:[^\\s]+$"
+                },
+                "leitwegId": {
+                  "type": "string",
+                  "maxLength": 46,
+                  "pattern": "^[0-9]{2,12}(-[A-Za-z0-9]{1,30})?-[0-9]{2}$"
+                },
+                "buyerReference": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false
+            },
+            "send": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "formats": {
+                  "$ref": "#/$defs/formats"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "payment": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/account"
+              },
+              "minItems": 1,
+              "maxItems": 20
+            },
+            "creditorId": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]{3}[A-Z0-9]{1,28}$"
+            },
+            "termsDays": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 365
+            }
+          },
+          "additionalProperties": false
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/contact"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "channels": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "website": {
+              "$ref": "#/$defs/url"
+            },
+            "email": {
+              "$ref": "#/$defs/email"
+            },
+            "phone": {
+              "$ref": "#/$defs/phone"
+            },
+            "fax": {
+              "$ref": "#/$defs/phone"
+            }
+          },
+          "additionalProperties": false
+        },
+        "trust": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/domain"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+                    "maxLength": 40
+                  },
+                  "url": {
+                    "$ref": "#/$defs/url"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "additionalProperties": false
+        },
+        "ext": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "alg",
+        "domain",
+        "kid",
+        "key",
+        "at",
+        "sig"
+      ],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "const": "Ed25519"
+        },
+        "domain": {
+          "$ref": "#/$defs/domain"
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "sig": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

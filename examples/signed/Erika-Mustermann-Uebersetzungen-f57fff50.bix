@@ -1,0 +1,56 @@
+{
+  "bix": "1.0",
+  "payload": {
+    "meta": {
+      "issued": "2026-12-05",
+      "revision": 1
+    },
+    "entity": {
+      "name": "Erika Mustermann Übersetzungen",
+      "legalForm": "Einzelunternehmen",
+      "address": {
+        "line1": "Beispielweg 3",
+        "postCode": "50667",
+        "city": "Köln",
+        "country": "DE"
+      },
+      "taxNumber": "214/5678/1234",
+      "smallBusiness": true
+    },
+    "einvoice": {
+      "receive": {
+        "formats": [
+          "zugferd-en16931",
+          "xrechnung-cii"
+        ],
+        "email": "post@mustermann-uebersetzungen.example"
+      }
+    },
+    "payment": {
+      "accounts": [
+        {
+          "iban": "DE02120300000000202051",
+          "bic": "BYLADEM1001",
+          "holder": "Erika Mustermann"
+        }
+      ]
+    },
+    "channels": {
+      "email": "post@mustermann-uebersetzungen.example",
+      "phone": "+49 221 555 01 23"
+    },
+    "trust": {
+      "domain": "mustermann-uebersetzungen.example"
+    }
+  },
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "domain": "mustermann-uebersetzungen.example",
+      "kid": "56475aa75463474c",
+      "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "at": "2026-12-05T10:00:00Z",
+      "sig": "Xr2yi_7FH3M5dxF6EEVnbRStfMPA4aeuV5eqILWBpBAYeG5kX5LlU1XGHjWMxIprAsrY53bfqagtyTafSF0yAw"
+    }
+  ]
+}

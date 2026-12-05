@@ -1,0 +1,134 @@
+{
+  "bix": "1.0",
+  "payload": {
+    "meta": {
+      "issued": "2026-12-05",
+      "revision": 1,
+      "validUntil": "2027-12-31",
+      "language": "de"
+    },
+    "entity": {
+      "name": "Muster GmbH",
+      "tradingName": "Muster Haustechnik",
+      "legalForm": "GmbH",
+      "address": {
+        "line1": "Musterstraße 12",
+        "line2": "Hinterhaus",
+        "postCode": "10115",
+        "city": "Berlin",
+        "country": "DE"
+      },
+      "vatId": "DE123456789",
+      "taxNumber": "30/123/45678",
+      "businessId": "DE123456789-00001",
+      "register": {
+        "court": "Amtsgericht Charlottenburg",
+        "number": "HRB 123456 B"
+      },
+      "legalNotice": "Geschäftsführerin: Erika Mustermann. Sitz der Gesellschaft: Berlin.",
+      "representatives": [
+        "Erika Mustermann"
+      ],
+      "ids": [
+        {
+          "scheme": "GLN",
+          "id": "4012345000009"
+        },
+        {
+          "scheme": "LEI",
+          "id": "5299000000000000EX42"
+        }
+      ]
+    },
+    "einvoice": {
+      "receive": {
+        "formats": [
+          "xrechnung-cii",
+          "xrechnung-ubl",
+          "zugferd-en16931"
+        ],
+        "email": "rechnung@muster-gmbh.example",
+        "peppolId": "9930:de123456789",
+        "note": "Bitte die Bestellnummer als Käuferreferenz angeben."
+      },
+      "send": {
+        "formats": [
+          "zugferd-en16931"
+        ]
+      }
+    },
+    "payment": {
+      "accounts": [
+        {
+          "iban": "DE89370400440532013000",
+          "bic": "COBADEFFXXX",
+          "holder": "Muster GmbH",
+          "bank": "Commerzbank",
+          "currency": "EUR",
+          "default": true
+        },
+        {
+          "iban": "DE02500105170137075030",
+          "holder": "Muster GmbH",
+          "bank": "ING",
+          "purpose": "Lastschriften"
+        }
+      ],
+      "creditorId": "DE98ZZZ09999999999",
+      "termsDays": 14
+    },
+    "contacts": [
+      {
+        "role": "invoicing",
+        "email": "buchhaltung@muster-gmbh.example",
+        "phone": "+49 30 1234567-20",
+        "languages": [
+          "de",
+          "en"
+        ]
+      },
+      {
+        "role": "payables",
+        "name": "Max Beispiel",
+        "email": "kreditoren@muster-gmbh.example"
+      },
+      {
+        "role": "privacy",
+        "email": "datenschutz@muster-gmbh.example"
+      }
+    ],
+    "channels": {
+      "website": "https://www.muster-gmbh.example",
+      "email": "info@muster-gmbh.example",
+      "phone": "+49 30 1234567-0"
+    },
+    "trust": {
+      "domain": "muster-gmbh.example",
+      "evidence": [
+        {
+          "type": "register",
+          "url": "https://www.handelsregister.de",
+          "id": "Amtsgericht Charlottenburg HRB 123456 B"
+        },
+        {
+          "type": "vies",
+          "url": "https://ec.europa.eu/taxation_customs/vies/",
+          "id": "DE123456789"
+        }
+      ]
+    },
+    "ext": {
+      "example.muster-gmbh.oeffnungszeiten": "Mo-Fr 8-17 Uhr"
+    }
+  },
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "domain": "muster-gmbh.example",
+      "kid": "56475aa75463474c",
+      "key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+      "at": "2026-12-05T10:00:00Z",
+      "sig": "qS0y6MhntinqN7LsQEr9ZOny5tdTDZjd49_D31fI551FyaTcKQjhpnKWjrb4JYGo3fAusPWNHVPr-UwbMk9MDA"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "bix",
+  "version": "1.0.0-draft.1",
+  "description": "BIX -- Business Identity Exchange: a signable file for a company's invoicing, payment and contact data",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.18" },
+  "bin": { "bix": "tool/bin/bix.mjs" },
+  "scripts": {
+    "test": "node --test test/*.test.ts && python3 test/check_vectors.py",
+    "typecheck": "tsc -p tsconfig.json",
+    "build:spec": "node tool/scripts/make-spec-files.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ajv": "^8.17.1",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "meta": { "issued": "2026-12-05", "revision": 1, "language": "de" },
+  "entity": {
+    "name": "Stadt Musterstadt",
+    "legalForm": "Körperschaft des öffentlichen Rechts",
+    "address": { "line1": "Rathausplatz 1", "postCode": "01067", "city": "Musterstadt", "subdivision": "Sachsen", "country": "DE" },
+    "vatId": "DE987654321"
+  },
+  "einvoice": {
+    "receive": {
+      "formats": ["xrechnung-ubl", "xrechnung-cii"],
+      "peppolId": "0204:04011000-1234512345-06",
+      "leitwegId": "04011000-1234512345-06",
+      "buyerReference": "04011000-1234512345-06",
+      "note": "Rechnungen nur als XRechnung über Peppol oder das Landesportal."
+    }
+  },
+  "contacts": [{ "role": "payables", "email": "rechnungseingang@musterstadt.example", "phone": "+49 351 000 00 10" }],
+  "channels": { "website": "https://www.musterstadt.example" },
+  "trust": { "domain": "musterstadt.example" }
+}
