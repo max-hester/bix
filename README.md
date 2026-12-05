@@ -73,7 +73,11 @@ npm run build:spec   # rewrites the schema, the examples and the vectors from th
 The keys in `examples/` and `test/vectors.json` are public test keys. A signature
 made with them proves nothing.
 
+## Licence
+
+The specification, schema, mapping and examples: CC BY 4.0. The tool and the tests:
+MIT. See `LICENSE`. Anyone may implement the format.
+
 ## Status
 
-Draft 1, 05.12.2026. Not published, no media type registered, the name and the
-extension not yet checked against other uses.
+Draft 1, 05.12.2026. No media type registered yet. Comments are welcome as issues.

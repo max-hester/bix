@@ -1,6 +1,6 @@
 # BIX 1.0 -- Business Identity Exchange
 
-Status: draft 1, 05.12.2026. Not published.
+Status: draft 1, 05.12.2026. Licence: CC BY 4.0.
 
 A BIX file holds what one company must know about another to invoice it, to pay it
 and to reach the right desk: legal name, address, tax numbers, register entry, bank

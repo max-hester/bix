@@ -4,7 +4,7 @@
   "description": "BIX -- Business Identity Exchange: a signable file for a company's invoicing, payment and contact data",
   "private": true,
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "(MIT AND CC-BY-4.0)",
   "engines": { "node": ">=22.18" },
   "bin": { "bix": "tool/bin/bix.mjs" },
   "scripts": {
