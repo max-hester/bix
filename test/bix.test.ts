@@ -226,6 +226,10 @@ test('a change of bank details: genuine and forged', () => {
   // Key rotation: new key, but the domain confirms it.
   const rotated = sign({ bix: '1.0', payload: genuine.payload }, { domain: 'muster-gmbh.example', privateKey: OTHER.private, at: '2027-03-01T09:00:00Z' })
   assert.deepEqual(codes(rotated, { 'muster-gmbh.example': [{ kid: OTHER.kid, alg: 'Ed25519', key: OTHER.public }] }), ['iban-changed'])
+  // Same revision number, other content.
+  const twin = structuredClone(held)
+  twin.payload.channels!.phone = '+49 30 7654321'
+  assert.deepEqual(codes(sign({ bix: '1.0', payload: twin.payload }, { domain: 'muster-gmbh.example', privateKey: KEY.private, at: '2026-12-05T12:00:00Z' }), {}), ['same-revision'])
   // No link to the held file.
   const unlinked = structuredClone(genuine)
   delete unlinked.payload.meta.supersedes

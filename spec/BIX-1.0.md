@@ -116,7 +116,7 @@ EN 16931 business term and the vCard property for each member.
 | Member | Required | Content |
 |---|---|---|
 | `issued` | yes | The day the company issued this revision, `YYYY-MM-DD`. |
-| `revision` | yes | A whole number from 1. Each new file of the same company has a higher one. |
+| `revision` | yes | A whole number from 1 to 99999999. Each new file of the same company has a higher one. A writer MAY use the issue day as the number (`20261205`). |
 | `validUntil` | no | The last day the company stands by this data, `YYYY-MM-DD`. |
 | `supersedes` | no | The content hash of the revision this one replaces. |
 | `language` | no | The language of free text in the file, such as `de` or `de-AT`. |
@@ -371,7 +371,8 @@ The second case covers a company that has changed its key.
 | `iban-changed-unproven` | The set of IBANs differs, and the new file does not continue the held one. One exception: the held file was unsigned and the new file is confirmed. | Stop. Confirm by phone, on a number already known, before paying. |
 | `iban-changed` | The set of IBANs differs, and the new file continues the held one (or the exception applies). | Tell the person. |
 | `signer-changed` | The IBANs are the same, the held file was signed, and the new file does not continue it. | Tell the person. |
-| `older-revision` | The new `revision` is lower, or equal with a different hash. | Do not replace. |
+| `older-revision` | The new `revision` is lower. | Do not replace. |
+| `same-revision` | The `revision` is equal and the hash differs. | Note only: two files of one day; take the one that came last from the sender. |
 | `not-linked` | The hash differs and `supersedes` is not the hash of the held file. | Note only: a revision may be missing in between. |
 | `other-company` | Neither the VAT ID nor the name matches. | Do not replace. |
 

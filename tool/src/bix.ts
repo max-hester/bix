@@ -274,7 +274,7 @@ export const BIX_SCHEMA: Schema = {
     payload: obj(['meta', 'entity'], {
       meta: obj(['issued', 'revision'], {
         issued: ref('date'),
-        revision: { type: 'integer', minimum: 1, maximum: 999999 },
+        revision: { type: 'integer', minimum: 1, maximum: 99999999 },
         validUntil: ref('date'),
         supersedes: ref('hash'),
         language: ref('language'),
@@ -574,7 +574,7 @@ export interface SignatureVerdict {
 }
 
 export interface Warning {
-  code: 'expired' | 'domain-differs' | 'declared-domain-differs' | 'iban-changed-unproven' | 'iban-changed' | 'signer-changed' | 'not-linked' | 'older-revision' | 'other-company'
+  code: 'expired' | 'domain-differs' | 'declared-domain-differs' | 'iban-changed-unproven' | 'iban-changed' | 'signer-changed' | 'not-linked' | 'older-revision' | 'same-revision' | 'other-company'
   text: string
 }
 
@@ -690,7 +690,8 @@ export function compare(held: BixHeld, incoming: BixFile, incomingVerdict: Verdi
   else if (changed) out.push({ code: 'iban-changed', text: 'The bank details differ from the file you hold. The new file comes from the same signer.' })
   if (!changed && heldDomains.size && !continuity) out.push({ code: 'signer-changed', text: 'The new file is not signed by the sender of the file you hold.' })
 
-  if (b.meta.revision < held.revision || (b.meta.revision === held.revision && held.hash !== hash)) out.push({ code: 'older-revision', text: `The new file is revision ${b.meta.revision}; you hold revision ${held.revision}.` })
+  if (b.meta.revision < held.revision) out.push({ code: 'older-revision', text: `The new file is revision ${b.meta.revision}; you hold revision ${held.revision}.` })
+  else if (b.meta.revision === held.revision && held.hash !== hash) out.push({ code: 'same-revision', text: `The new file differs from the one you hold but carries the same revision ${held.revision}.` })
   else if (held.hash !== hash && b.meta.supersedes !== held.hash) out.push({ code: 'not-linked', text: 'The new file does not name the file you hold as its predecessor. A revision may be missing in between.' })
   return out
 }
