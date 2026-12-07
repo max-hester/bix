@@ -1,0 +1,62 @@
+# BIX: Business Identity Exchange
+
+Max Hester. Whitepaper. Draft 1, 05.12.2026. Lizenz: CC BY 4.0.
+
+## 1. Das Problem
+
+**Stammdaten werden von Hand abgetippt.** Name, Anschrift, Umsatzsteuer-Identifikationsnummer, Registereintrag, Bankverbindung und E-Rechnungsadresse eines Unternehmens erreichen seine Partner in E-Mail-Fußzeilen, PDF-Dateien und Lieferantenformularen. Jemand tippt sie in ein Buchhaltungsprogramm. Eine E-Rechnung braucht diese Daten genau.
+
+**Bankverbindungen werden per E-Mail geändert.** Eine gefälschte Nachricht sagt „Unsere Bankverbindung hat sich geändert“ und nennt das Konto des Betrügers. Der Betrug mit Überweisungen im Europäischen Wirtschaftsraum lag 2024 bei 2,2 Milliarden Euro, und rund 85 % der Verluste trugen die Zahlungsdienstnutzer [1]. Keine Quelle, die wir gefunden haben, weist geänderte Bankverbindungen darin gesondert aus, deshalb nennen wir dafür keine Zahl. Die E-Rechnung beendet das Problem nicht: Die IHK München warnt vor manipulierten E-Rechnungen, in denen die Kontodaten des Rechnungsstellers ausgetauscht sind, und rät zur Prüfung von Hand [2].
+
+## 2. Die Idee
+
+Eine kleine Datei, in der ein Unternehmen seine eigenen Stammdaten angibt, signiert mit einem Schlüssel, den die eigene Domain des Unternehmens veröffentlicht. Der Empfänger bewahrt die Datei auf. Nennt eine spätere Datei eine andere Bankverbindung, prüft die Software des Empfängers, ob sie vom selben Unterzeichner kommt. Das geschieht bei der Änderung der Stammdaten, bevor es eine Zahlung gibt. Keine Bank, kein Register, kein Anbieter und kein Konto steht dazwischen.
+
+## 3. So funktioniert es
+
+- **Die Datei.** Ein JSON-Objekt in einer Datei mit der Endung `.bix`: rechtlicher Name, Anschrift, Steuernummern, Registereintrag, Bankverbindungen, E-Rechnungsangaben (Formate, Postfach, Peppol-ID, Leitweg-ID) und Ansprechstellen. Die Felder sind der EN 16931 zugeordnet. Die Datei reist als E-Mail-Anhang oder eingebettet in eine PDF-Datei, neben dem XML einer ZUGFeRD-Rechnung.
+- **Der Hash.** SHA-256 über die Daten in kanonischem JSON (RFC 8785, ohne Kommazahlen). Gleiche Daten ergeben immer denselben Hash. Seine ersten acht Ziffern stehen im Standard-Dateinamen: `Muster-GmbH-211df962.bix`.
+- **Die Signatur.** Ed25519 (RFC 8032) über den Hash, die Signaturdomain, den Schlüssel und eine Zeitangabe. Signieren ist freiwillig, auch eine unsignierte Datei erspart das Abtippen.
+- **Der Schlüssel unter der Domain.** Das Unternehmen veröffentlicht seinen öffentlichen Schlüssel unter `https://<domain>/.well-known/bix-keys.json`, mit Anfangsdatum, Enddatum und Sperrvermerk, oder in einem DNS-TXT-Eintrag unter `_bix.<domain>`. Ein Leser ruft ihn über HTTPS mit gültigem Zertifikat ab.
+- **Die Prüfung.** Sie endet mit einem von vier Ergebnissen: „Valid, domain confirmed“, „Valid, key unknown“, „Unsigned“, „Invalid“. Ein Leser nennt die Domain („Signed by muster-gmbh.example“) und sagt nie bloß „geprüft“. Aus einer ungültigen Datei werden keine Daten übernommen.
+- **Der Vergleich mit der aufbewahrten Datei.** Eine neue Datei setzt die aufbewahrte fort, wenn ein Schlüssel sie signiert hat, der auch die aufbewahrte signiert hat, oder wenn sie unter einer Domain bestätigt ist, die die aufbewahrte signiert hat. Weichen die IBANs ab und setzt die neue Datei die aufbewahrte nicht fort, lautet der Code `iban-changed-unproven`: „Stop. Confirm by phone, on a number already known, before paying.“ Setzt sie sie fort, lautet der Code `iban-changed`: „Tell the person.“ Eine unsignierte Datei, die eine signierte ersetzt, zählt als Wechsel des Unterzeichners.
+
+## 4. Was die Datei belegt und was nicht
+
+| Eine BIX-Datei zeigt | Eine BIX-Datei zeigt nicht |
+|---|---|
+| Die Daten sind seit der Signatur unverändert. Diese Prüfung braucht kein Netz. | Dass die Domain dem genannten Unternehmen gehört. Eine täuschend ähnliche Domain ergibt eine gültige, bestätigte Datei. Ein Mensch muss die Domain lesen. |
+| „Confirmed“: Die Datei kommt von demjenigen, der heute den Schlüssel der genannten Domain kontrolliert. Das braucht einen Schlüsselabruf über HTTPS oder DNS. | Dass die Bankverbindung dem Unternehmen gehört. Keine Bank hat etwas bestätigt. |
+| Mit aufbewahrter Datei: Eine neue Datei kommt vom selben Unterzeichner wie zuvor. Gegen einen bereits aufbewahrten Schlüssel braucht das kein Netz. | Etwas über einen Erstkontakt, das über den Namen der Domain hinausgeht. Ohne aufbewahrte Datei gibt es nichts zu vergleichen. |
+| | Irgendetwas, wenn Webserver oder DNS der Domain übernommen sind. Die Zeitangabe in einer Signatur beweist keinen Zeitpunkt. |
+
+Eine geänderte Bankverbindung erkennt nur eine Software, die die frühere Datei aufbewahrt und Abschnitt 8 der Spezifikation anwendet. Ein Vorteil ist echt: Der Signaturschlüssel muss nicht im E-Mail-System liegen, ein geknacktes Postfach allein ergibt also keine gültig signierte Datei.
+
+## 5. Neben bestehenden Systemen
+
+Keiner der Bausteine ist neu. Kanonisches JSON, SHA-256 und Ed25519 sind die Bausteine der W3C-Suite `eddsa-jcs-2022`. Ein Schlüssel unter der Domain des Absenders ist das Prinzip von DKIM und von `did:web`. „DKIM für eine Datendatei“ ist eine treffende Kurzbeschreibung. Nirgends sonst gefunden haben wir die Verbindung: feste Stammdatenfelder mit Bankverbindung und E-Rechnungsangaben, vom Unternehmen selbst unter einem Schlüssel seiner Domain signiert, mit einer geschriebenen Regel für eine geänderte IBAN. Wir haben keinen Standard und kein Produkt gefunden, das diese Teile verbindet. Die Suche war breit, aber nicht erschöpfend. Eine Patentrecherche gab es nicht, und die Pilotprojekte der EU-Wallets wurden nicht auf einen Nachweis der Bankverbindung geprüft.
+
+| System | Was es tut | Wie BIX daneben steht |
+|---|---|---|
+| Empfängerüberprüfung, Verification of Payee (Banken, Euroraum, seit 09.10.2025) [3] | Gleicht vor einer Überweisung den Empfängernamen mit der IBAN ab. Ergebnisse: match, close match, no match, other. | Ergänzung. Sie beantwortet „Führt dieser Name dieses Konto?“, das kann BIX nicht. BIX beantwortet „Derselbe Unterzeichner wie zuvor?“, früher, bei der Änderung der Stammdaten, und trägt die Daten. Wer Überweisungen gesammelt einreicht, kann auf die Empfängerüberprüfung verzichten. Bei der Deutschen Bank liefen von Oktober 2025 bis Januar 2026 76 % bis 84 % solcher Dateien ohne sie [4]. |
+| E-Rechnung (EN 16931, Peppol) [5] | Trägt Verkäufer, Käufer und Bankverbindung als strukturierte Daten. Peppol signiert die Nachricht mit dem Zertifikat des sendenden Access Points. | BIX nutzt dieselben Felder und fügt eine Signatur des Unternehmens selbst hinzu. Die Datei kann in der Rechnungs-PDF liegen. An der Rechnung ändert sie nichts. |
+| vLEI und European Business Wallet [6][7] | Signierte Unternehmensidentität aus einer Ausstellerkette oder einer Wallet. Die Wallet ist ein Vorschlag der Kommission vom 19.11.2025, am 07.12.2026 noch im Verfahren. | In der Frage, wer ein Unternehmen ist, stärker als eine Domain. Eine Bankverbindung haben wir in beiden nicht gefunden. Trägt eine Wallet eines Tages einen Kontonachweis, beantwortet sie die Kontofrage besser als BIX. |
+| W3C Verifiable Credentials 2.0 [8] | Eine signierte Hülle für beliebige Aussagen. Recommendations seit 15.05.2025. | Nächster Verwandter im Mechanismus: ein selbst ausgestelltes Credential mit `did:web`-Aussteller und `eddsa-jcs-2022`-Nachweis. Es legt keine Stammdatenfelder fest und keine Regel für eine ersetzte Datei. `did:web` ist keine W3C Recommendation [9]. |
+
+## 6. Stand und Mitwirkung
+
+BIX 1.0 ist Draft 1 vom 05.12.2026. Ein Medientyp ist nicht registriert, und die Well-known-Pfade sind bei der IANA nicht registriert [9]. Das Repository enthält Spezifikation, JSON Schema, Beispiele, ein Referenzwerkzeug in TypeScript, Testvektoren und eine zweite Prüfung des Kerns in Python. Eine erste Umsetzung in einem Büroprogramm für den Desktop ist in Arbeit. Die Spezifikation steht unter CC BY 4.0, das Werkzeug unter MIT. Jeder darf das Format umsetzen.
+
+Lesen Sie die Spezifikation, lassen Sie die Testvektoren laufen und eröffnen Sie ein Issue unter https://github.com/max-hester/bix. Am meisten gesucht: eine Durchsicht der Abschnitte 7, 8 und 11 durch Fachleute für Zahlungskontrollen.
+
+## Quellen (Stand 07.12.2026)
+
+1. Europäische Bankenaufsichtsbehörde (EBA), Pressemitteilung zum gemeinsamen Bericht von EBA und EZB über Zahlungsbetrug (Zahlen für 2024). https://www.eba.europa.eu/publications-and-media/press-releases/joint-eba-ecb-report-payment-fraud-strong-authentication-remains-effective-fraudsters-are-adapting
+2. IHK München, „Achtung: manipulierte E-Rechnung“. https://www.ihk-muenchen.de/magazin/betrieb-und-praxis/digitalisierung/achtung-manipulierte-e-rechnung.html
+3. Europäische Zentralbank, Instant Payments Regulation. https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html
+4. Deutsche Bank, flow briefing „Verification of Payee“. https://flow.db.com/files/documents/more/publications/flow-briefing/Deutsche-Bank-flow-briefing-Verification-of-Payee.pdf
+5. Peppol-AS4-Profil. https://docs.peppol.eu/edelivery/as4/specification
+6. GLEIF, Liste der Qualified vLEI Issuers. https://www.gleif.org/en/vlei/get-a-vlei-list-of-qualified-vlei-issuing-organizations
+7. EUR-Lex, Verfahren 2025/0358 (European Business Wallet). https://eur-lex.europa.eu/procedure/EN/2025_358
+8. W3C, „The Verifiable Credentials 2.0 family of specifications is now a W3C Recommendation“. https://www.w3.org/news/2025/the-verifiable-credentials-2-0-family-of-specifications-is-now-a-w3c-recommendation
+9. IANA, Verzeichnis der Well-Known URIs. https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml

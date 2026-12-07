@@ -1,0 +1,230 @@
+# Guide: receive and check a file
+
+Author: Max Hester. Status: Draft 1, 05.12.2026.
+
+This guide is for a firm, an accounts payable desk or a program that gets a BIX file
+from a partner. Deutsch: [de/leitfaden-empfangen.md](de/leitfaden-empfangen.md).
+
+All commands are from the reference tool in this repository and were run on the files
+in [examples](../examples/) before they were written down. `bix` stands for
+`node tool/bin/bix.mjs`, run in the repository folder after one `npm install`.
+
+## The short version
+
+1. Check every file before you take data from it.
+2. Read the domain in the result. Ask yourself whether it is your partner's domain.
+3. Keep the file you took the data from.
+4. When a new file for the same partner arrives, check it against the one you keep.
+5. A changed bank account that is not proven: stop, and call a number you already know.
+
+## 1. Open
+
+A `.bix` file is JSON text. Any text editor shows it. Nothing in it is executed.
+
+A file may come inside a PDF, for example inside an invoice. Take it out:
+
+```
+bix extract rechnung.bix.pdf --out eingang
+```
+
+(the folder `eingang` must exist), or check it in place: `bix verify rechnung.bix.pdf`.
+
+The file name is never trusted. The eight digits in the default name
+(`Muster-GmbH-211df962.bix`) are the start of the content hash. They help people tell
+two versions apart. Software compares the full hash:
+
+```
+$ bix hash examples/signed/Muster-GmbH-211df962.bix
+211df962142520ab7920f7a0b6ed042bd3337dfa03246f00ee6af9aa752e0ecb
+```
+
+## 2. Check
+
+```
+bix verify Muster-GmbH-211df962.bix
+```
+
+The tool reads the file, looks up the keys of each signing domain at
+`https://<domain>/.well-known/bix-keys.json` (and, if that gives no keys, in the DNS
+record `_bix.<domain>`), and judges the file. With `--offline` it does no lookup. With
+`--json` it prints the result for a program.
+
+A check ends in one of four results. The names are those of the specification,
+section 7.
+
+| Result | Exit code | What it means | What you do |
+|---|---|---|---|
+| **Valid, domain confirmed** | 0 | The data is unchanged since it was signed, and the domain named publishes the key today. The file comes from whoever controls that domain's key. | Read the domain. If it is your partner's, take the data. |
+| **Valid, key unknown** | 2 | The data is unchanged since it was signed, but nothing ties the key to the domain: no network, or the domain publishes no keys. Anyone can make such a file. | Treat it like an unsigned file, unless the key is one you already hold for this partner (section 4). Check again with a network. |
+| **Unsigned** | 3 | No signature. | The data is as trustworthy as the mail it came in. Fine for saving typing; no proof of origin. |
+| **Invalid** | 1 | A signature does not fit the content, or the domain publishes keys but not this one, or the key is revoked, expired or younger than the signature. Or the file is malformed. | Take no data from it. Ask the partner, by a way you already know, for a new file. |
+
+### Valid, domain confirmed
+
+The example domains do not exist, so this output was made with the examples' key file
+on a local test server (see the [implementer guide](guide-implement.md#try-the-lookup-locally)).
+That is why the note names a local address; with a real domain it names the HTTPS
+address of the key file.
+
+```
+$ bix verify examples/signed/Muster-GmbH-211df962.bix
+VALID, DOMAIN CONFIRMED
+  company   Muster GmbH
+  revision  1, issued 2026-12-05
+  hash      211df962142520ab7920f7a0b6ed042bd3337dfa03246f00ee6af9aa752e0ecb
+  signature muster-gmbh.example (key 56475aa75463474c): confirmed -- the domain publishes this key
+  note      keys of muster-gmbh.example from https: http://127.0.0.1:48762/.well-known/bix-keys.json
+```
+
+Now the part no software does for you: **read the domain.** "Confirmed" says that
+whoever controls `muster-gmbh.example` stands behind this file today. It does not say
+that `muster-gmbh.example` belongs to Muster GmbH. `muster-gmbh-rechnung.example` is
+another domain, and its owner gets the same green result for a file with any company
+name and any bank account in it. Compare the domain with what you know from contracts,
+earlier mail and the partner's website.
+
+### Valid, key unknown
+
+```
+$ bix verify examples/signed/Muster-GmbH-211df962.bix --offline
+VALID, KEY UNKNOWN
+  company   Muster GmbH
+  revision  1, issued 2026-12-05
+  hash      211df962142520ab7920f7a0b6ed042bd3337dfa03246f00ee6af9aa752e0ecb
+  signature muster-gmbh.example (key 56475aa75463474c): unknown -- the keys of the domain could not be looked up
+```
+
+"Valid" here means only: the signature fits the data. It does not mean the sender is
+known. A forger can write any domain into a signature made with his own key, and
+without a lookup the result is this one. The forged example in section 4 shows it.
+
+### Unsigned
+
+```
+$ bix verify examples/unsigned/Muster-GmbH-211df962.bix
+UNSIGNED
+  company   Muster GmbH
+  revision  1, issued 2026-12-05
+  hash      211df962142520ab7920f7a0b6ed042bd3337dfa03246f00ee6af9aa752e0ecb
+```
+
+### Invalid
+
+In this example one IBAN was changed after signing:
+
+```
+$ bix verify examples/tampered/Muster-GmbH-211df962.bix --offline
+INVALID
+  company   Muster GmbH
+  revision  1, issued 2026-12-05
+  hash      80a7111228d7a06aa33e093f65689a2374f093b7cdd01c81bfa1e76a7fbb62fe
+  signature muster-gmbh.example (key 56475aa75463474c): invalid -- the signature does not fit the content
+  note      the default name of this file is Muster-GmbH-80a71112.bix
+```
+
+A changed signed file is found without a network. Note the limit: an attacker who can
+change a file can also remove its signatures, and then the file is "Unsigned", not
+"Invalid". That case is caught only by comparison with the file you hold (section 4).
+
+### Warnings
+
+Besides the result the tool may warn (specification, section 7.1):
+
+| Code | When |
+|---|---|
+| `expired` | The file's `validUntil` day has passed. Ask for a current one. |
+| `declared-domain-differs` | The file names one domain as its own but is signed by another. |
+| `domain-differs` | The website or a mail address in the file is at a host that is not the signing domain, nor below it, nor above it. |
+
+## 3. Hold the file
+
+When you take a partner's data from a file, keep the file with the partner's record.
+At the least keep its content hash, its IBANs, its revision, and the domain and key of
+each signature that held. The specification, section 8, asks for this, and the whole
+protection against a changed bank account rests on it.
+
+Without a held file every new file is a first contact, and BIX tells you nothing about
+a first contact beyond the domain name.
+
+## 4. A new file for a partner you know
+
+Check the new file against the held one:
+
+```
+bix verify new.bix --held old.bix
+```
+
+The tool then adds the warnings of section 8. The question behind them is
+**continuity**: is the new file signed by a key that also signed the held file, or is
+it confirmed under a domain that signed the held file?
+
+| Code | When | Weight (specification, section 8) |
+|---|---|---|
+| `iban-changed-unproven` | The set of IBANs differs, and the new file does not continue the held one. | Stop. Confirm by phone, on a number already known, before paying. |
+| `iban-changed` | The set of IBANs differs, and the new file continues the held one. | Tell the person. |
+| `signer-changed` | The IBANs are the same, the held file was signed, and the new file does not continue it. | Tell the person. |
+| `older-revision` | The new `revision` is lower. | Do not replace. |
+| `same-revision` | The `revision` is equal and the hash differs. | Note only. |
+| `not-linked` | The hash differs and `supersedes` is not the hash of the held file. | Note only: a revision may be missing in between. |
+| `other-company` | Neither the VAT ID nor the name matches. | Do not replace. |
+
+One exception is written into the rule: if the held file was unsigned and the new one
+is confirmed, a changed IBAN is reported as `iban-changed`, not as unproven. So if you
+hold an unsigned file, the comparison leans on the domain alone. Read it with care.
+
+### A genuine change
+
+The example holds revision 1 and gets revision 2 with a new bank account, signed by
+the same key:
+
+```
+$ bix verify examples/revisions/genuine/Muster-GmbH-de7acf8e.bix --held examples/signed/Muster-GmbH-211df962.bix --offline
+VALID, KEY UNKNOWN
+  company   Muster GmbH
+  revision  2, issued 2027-03-01
+  hash      de7acf8e25fcf196d81559f82eba4ebc4f29f7a93fc4eafafb82eae632c48a6c
+  signature muster-gmbh.example (key 56475aa75463474c): unknown -- the keys of the domain could not be looked up
+  WARNING   The bank details differ from the file you hold. The new file comes from the same signer.
+```
+
+This is `iban-changed`. It works without a network: the key is the one in the held
+file.
+
+### A forged change
+
+The same data, signed by another key under the same domain name:
+
+```
+$ bix verify examples/revisions/forged/Muster-GmbH-de7acf8e.bix --held examples/signed/Muster-GmbH-211df962.bix --offline
+VALID, KEY UNKNOWN
+  company   Muster GmbH
+  revision  2, issued 2027-03-01
+  hash      de7acf8e25fcf196d81559f82eba4ebc4f29f7a93fc4eafafb82eae632c48a6c
+  signature muster-gmbh.example (key 24f6ed6acbfe1009): unknown -- the keys of the domain could not be looked up
+  WARNING   The bank details differ from the file you hold, and the new file is not signed by the same sender. Confirm the change by phone, on a number you already know, before you pay.
+```
+
+This is `iban-changed-unproven`. Look at the first line: without the held file the
+forged file is "Valid, key unknown", the same as the genuine one. Only the comparison
+tells them apart. With a network the forged file is also `INVALID`, because the domain
+publishes keys and this one is not among them.
+
+### What to do
+
+- `iban-changed-unproven`: do not change the master data and do not pay to the new account. Call the partner on a number you had before this file arrived. Not a number from the file or the mail.
+- `iban-changed`: a person decides. The change comes from the same signer as before. For large sums, or if anything else is odd, call as well.
+- `signer-changed`: ask the partner why. An unsigned file that replaces a signed one counts as a change of signer.
+- After the decision, keep the new file as the held file.
+
+## 5. What you still do by hand
+
+BIX takes typing and one kind of forgery off your desk. It leaves these with you:
+
+- **Know the domain.** A signature shows that the file comes from whoever controls the key of that domain. Whether the domain is your partner's is your knowledge. A look-alike domain yields a valid, confirmed file.
+- **First contact.** For a partner you hold no file of, a signed file proves nothing beyond the domain name. Use your usual onboarding checks: register, VAT ID check, a call.
+- **The bank account.** No bank has confirmed that the account belongs to the company. Your bank's Verification of Payee checks the name against the IBAN when you pay. Use it; do not opt out of it for accounts that are new or changed. BIX and Verification of Payee are complements.
+- **A taken-over domain.** If the partner's web server or DNS is in other hands, a forged file is confirmed under the right domain, and the comparison accepts it as continuity. A call on a known number is the control that still works.
+- **Dual approval** and your other payment controls stay as they are.
+- **Use of the data.** The file may hold personal data (a sole trader, a named contact). Use it for the business relationship it was sent for.
+
+Comments and mistakes: open an issue at https://github.com/max-hester/bix.

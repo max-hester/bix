@@ -1,0 +1,222 @@
+# BIX-Dokumentation
+
+Autor: Max Hester. Stand: Draft 1, 05.12.2026. Lizenz dieser Dokumentation: CC BY 4.0.
+
+BIX (Business Identity Exchange) ist eine kleine Datei, die sagt, wer ein Unternehmen
+ist. Sie ist für die Menschen und Programme gedacht, die diesem Unternehmen Rechnungen
+schreiben oder Geld überweisen. Die Datei kann signiert werden, mit einem Schlüssel,
+den das Unternehmen unter seiner eigenen Domain veröffentlicht.
+
+Diese Seite sagt Ihnen, was Sie in welcher Reihenfolge lesen. English:
+[docs/README.md](../README.md).
+
+## Was Sie lesen
+
+### Sie sind ein Unternehmen und möchten Ihre eigene Datei weitergeben
+
+1. [Die Kurzübersicht](../../papers/BIX-onepager.de.md): was die Datei ist und was nicht.
+2. [Leitfaden: die eigene Datei weitergeben](leitfaden-senden.md): erstellen, signieren, Schlüssel veröffentlichen, an E-Mail und PDF anhängen, Schlüssel wechseln, Bankverbindung ändern.
+3. [Die Beispiele](../../examples/): eine GmbH, eine Einzelunternehmerin und eine Stadt, zum Abschreiben. Die Entwürfe liegen in [examples/src](../../examples/src/).
+4. Die Fragen und Antworten unten, vor allem „Was beweist eine Signatur nicht?“.
+
+### Sie sind ein Unternehmen oder ein Programm, das eine Datei empfängt
+
+1. [Die Kurzübersicht](../../papers/BIX-onepager.de.md).
+2. [Leitfaden: eine Datei empfangen und prüfen](leitfaden-empfangen.md): öffnen, prüfen, die vier Ergebnisse, was bei geänderter Bankverbindung zu tun ist, was Sie weiter von Hand tun.
+3. [Das Whitepaper](../../papers/BIX-whitepaper.de.md): wie BIX neben der Empfängerüberprüfung der Banken, der E-Rechnung und den Identitätsstandards steht.
+4. [Die Spezifikation](../../spec/BIX-1.0.md), Abschnitte 7, 8 und 11, wenn Sie die Regeln für Ihre Kreditorenbuchhaltung festlegen. Die Spezifikation ist englisch.
+
+### Sie entwickeln Software und setzen das Format um
+
+1. [Die Spezifikation](../../spec/BIX-1.0.md), ganz. Sie ist kurz.
+2. [Das JSON Schema](../../spec/bix-1.0.schema.json) und [die Feldzuordnung](../../spec/mapping.md) zu EN 16931 und vCard.
+3. [Guide: implement BIX](../guide-implement.md): kanonisches JSON, Hash, Signatur, Schlüsselabruf, die Regel der Kontinuität, Testvektoren, Prüfliste. Dieser Leitfaden liegt nur auf Englisch vor.
+4. [Das Referenzwerkzeug](../../tool/) in TypeScript, [die Testvektoren](../../test/vectors.json) und [die zweite Umsetzung in Python](../../test/check_vectors.py).
+
+### Alle Dokumente
+
+| Dokument | Für wen | Sprache |
+|---|---|---|
+| [Kurzübersicht](../../papers/BIX-onepager.de.md) ([PDF](../../papers/BIX-onepager.de.pdf)) | Alle | Deutsch |
+| [One-pager](../../papers/BIX-onepager.en.md) ([PDF](../../papers/BIX-onepager.en.pdf)) | Alle | Englisch |
+| [Whitepaper](../../papers/BIX-whitepaper.de.md) ([PDF](../../papers/BIX-whitepaper.de.pdf)) | Banksicherheit, Buchhaltung, Normung | Deutsch |
+| [White paper](../../papers/BIX-whitepaper.en.md) ([PDF](../../papers/BIX-whitepaper.en.pdf)) | Dieselben | Englisch |
+| [Leitfaden: die eigene Datei weitergeben](leitfaden-senden.md) | Unternehmen | Deutsch |
+| [Leitfaden: eine Datei empfangen und prüfen](leitfaden-empfangen.md) | Unternehmen, Kreditorenbuchhaltung | Deutsch |
+| [Guide: implement BIX](../guide-implement.md) | Entwickler | nur Englisch |
+| [Documentation in English](../README.md) | Alle | Englisch |
+| [Spezifikation BIX 1.0](../../spec/BIX-1.0.md) | Entwickler, Prüfer | Englisch |
+| [JSON Schema](../../spec/bix-1.0.schema.json) | Entwickler | ohne |
+| [Feldzuordnung](../../spec/mapping.md) | Entwickler, E-Rechnung | Englisch |
+| [Beispiele](../../examples/) | Alle | ohne |
+| [Referenzwerkzeug](../../tool/) und [Tests](../../test/) | Entwickler | ohne |
+
+## BIX in fünf Sätzen
+
+Eine `.bix`-Datei ist ein JSON-Objekt mit dem rechtlichen Namen, der Anschrift, den
+Steuernummern, dem Registereintrag, den Bankverbindungen, der Adresse für E-Rechnungen
+und den Ansprechstellen eines Unternehmens. Ein SHA-256-Hash über die Daten in einer
+festen (kanonischen) Form benennt den Inhalt. Das Unternehmen kann diesen Hash mit
+einem Ed25519-Schlüssel signieren und den öffentlichen Schlüssel unter seiner eigenen
+Domain veröffentlichen, in einer kleinen Datei auf seinem Webserver oder in einem
+DNS-Eintrag. Ein Empfänger ruft den Schlüssel einmal ab und weiß dann: Diese Datei
+kommt von demjenigen, der den Schlüssel dieser Domain kontrolliert, und niemand hat sie
+verändert. Ein Empfänger, der die Datei aufbewahrt, kann die nächste dagegenhalten und
+sieht, ob eine geänderte Bankverbindung vom selben Unterzeichner kommt.
+
+Keiner der Bausteine ist neu. JSON-Kanonisierung, SHA-256 und Ed25519 sind die
+Bausteine der W3C-Suite `eddsa-jcs-2022`, und ein Schlüssel unter der Domain des
+Absenders ist das Prinzip von DKIM und `did:web`. Was BIX hinzufügt: der feste Satz an
+Feldern, die Regel für eine ersetzte Datei und die schlichte Datei. Wir haben keinen
+Standard und kein Produkt gefunden, das diese Teile verbindet. Die Suche hinter diesem
+Satz war breit, aber nicht erschöpfend. Näheres steht im
+[Whitepaper](../../papers/BIX-whitepaper.de.md).
+
+## Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| BIX-Datei | Ein JSON-Objekt mit den Teilen `bix`, `payload` und, wenn signiert, `signatures`. Der Name endet auf `.bix`. |
+| Nutzdaten (`payload`) | Die Daten: `meta`, `entity` und nach Bedarf `einvoice`, `payment`, `contacts`, `channels`, `trust`, `ext`. |
+| Kanonische Form | Die Nutzdaten, nach festen Regeln geschrieben (RFC 8785, ohne Kommazahlen), damit gleiche Daten immer gleiche Bytes ergeben. |
+| Inhalts-Hash | SHA-256 über die kanonische Form, 64 Hex-Ziffern. Er deckt nur die Nutzdaten ab, nicht die Signaturen. |
+| Standard-Dateiname | Firmenname plus die ersten acht Ziffern des Inhalts-Hashs, etwa `Muster-GmbH-211df962.bix`. Ein Etikett für Menschen, keine Prüfung. |
+| Signatur | Eine Ed25519-Signatur über den Inhalts-Hash, die Signaturdomain, den Schlüssel und eine Zeitangabe. |
+| Signaturdomain | Die Domain, die in einer Signatur steht. Ihr Webserver oder ihr DNS veröffentlicht den öffentlichen Schlüssel. |
+| Schlüsseldatei | `https://<domain>/.well-known/bix-keys.json`: die öffentlichen Schlüssel einer Domain, mit Daten und Sperrvermerk. |
+| Schlüssel-ID (`kid`) | Die ersten 16 Hex-Ziffern von SHA-256 über den öffentlichen Schlüssel. |
+| Ergebnis | Womit die Prüfung einer Datei endet: „Valid, domain confirmed“, „Valid, key unknown“, „Unsigned“ oder „Invalid“. |
+| Aufbewahrte Datei | Die Datei, aus der ein Empfänger die Stammdaten eines Partners übernommen und die er behalten hat, oder ein kleiner Vermerk davon. |
+| Kontinuität | Eine neue Datei setzt die aufbewahrte fort, wenn ein Schlüssel sie signiert hat, der auch die aufbewahrte signiert hat, oder wenn sie unter einer Domain bestätigt ist, die die aufbewahrte signiert hat. Spezifikation, Abschnitt 8. |
+| Revision | Eine ganze Zahl in `meta.revision`. Jede neue Datei desselben Unternehmens trägt eine höhere. |
+| Empfängerüberprüfung (Verification of Payee, VoP) | Der Abgleich von Empfängername und IBAN, den Banken im Euroraum vor einer Überweisung durchführen. |
+| E-Rechnung | Eine strukturierte Rechnung nach der europäischen Norm EN 16931, etwa XRechnung oder ZUGFeRD. |
+| Leitweg-ID | Die Kennung, über die E-Rechnungen an einen öffentlichen Auftraggeber in Deutschland geleitet werden. |
+
+Die Namen der Ergebnisse und die Codes der Warnungen stehen in dieser Dokumentation
+so, wie die Spezifikation sie schreibt, also auf Englisch. So finden Sie sie in jedem
+Programm wieder.
+
+## Fragen und Antworten
+
+### Warum keine vCard?
+
+Eine vCard ist für Adressbücher gemacht. vCard 4.0 kennt kein Feld für eine
+Bankverbindung, eine Umsatzsteuer-Identifikationsnummer oder einen Registereintrag, und
+sie hat keine Signatur. Eine BIX-Datei lässt sich als vCard ausgeben (`bix vcard`),
+aber nur in diese Richtung: Steuer-, Zahlungs- und Vertrauensdaten überleben nur als
+Notiz. Siehe [die Feldzuordnung](../../spec/mapping.md).
+
+### Warum kein W3C Verifiable Credential?
+
+Die Frage ist berechtigt, und an der Kryptografie liegt es nicht. Eine BIX-Datei ließe
+sich als selbst ausgestelltes Verifiable Credential mit einem `did:web`-Aussteller und
+einem `eddsa-jcs-2022`-Nachweis schreiben, mit fast demselben Vertrauensmodell: Beide
+nutzen JSON-Kanonisierung (RFC 8785), SHA-256, Ed25519 und einen Schlüssel unter der
+Domain des Ausstellers. Die Gründe für eine schlichte Datei sind praktisch. Ein
+BIX-Leser braucht keinen JSON-LD-Kontext, keinen DID-Resolver und keine Wallet. Die
+Standards für Verifiable Credentials legen eine Hülle fest. Sie legen nicht fest,
+welche Felder Stammdaten eines Unternehmens haben, und sie sagen nicht, was ein
+Empfänger tut, wenn eine zweite Datei mit einer anderen Bankverbindung eintrifft. BIX
+legt beides fest. Eine Ausgabe einer BIX-Datei als Verifiable Credential ist im
+Grundsatz möglich. Sie ist nicht Teil von Draft 1.
+
+### Und die Empfängerüberprüfung der Banken?
+
+Nutzen Sie beides. Die Empfängerüberprüfung (Verification of Payee, VoP) ist der
+Abgleich von Empfängername und IBAN, den die Bank vor einer Überweisung durchführt.
+Sie beantwortet: Führt dieser Name dieses Konto? Das kann BIX nicht beantworten. BIX
+erhält keine Aussage irgendeiner Bank.
+
+BIX beantwortet eine andere Frage zu einem anderen Zeitpunkt: Kommt diese Datei mit
+der neuen Bankverbindung vom selben Unterzeichner wie die Datei, die ich aufbewahre?
+Die Frage stellt sich, wenn die Stammdaten geändert werden, und das kann Tage vor
+einer Zahlung sein. BIX trägt außerdem die übrigen Stammdaten, und das Ergebnis lässt
+sich beim Partner ablegen.
+
+Die beiden ergänzen sich also. Eine täuschend ähnliche Domain ergibt eine gültige
+BIX-Datei, und die Empfängerüberprüfung kann den Fall am Kontonamen erkennen. Eine
+Sammelüberweisung kann ohne Empfängerüberprüfung eingereicht werden, und eine Software,
+die die frühere BIX-Datei aufbewahrt, kann die Änderung erkennen, bevor gezahlt wird.
+
+### Was ist, wenn meine Domain übernommen wird oder ausläuft?
+
+Dann schützt BIX Ihre Partner nicht. Wer den Webserver oder das DNS einer Domain
+kontrolliert, kann einen eigenen Schlüssel veröffentlichen, und eine damit signierte
+Datei ist für diese Domain „confirmed“. Die Regel für ersetzte Dateien (Abschnitt 8)
+nimmt eine bestätigte Signatur unter derselben Domain als Kontinuität an, denn genau
+so sieht auch ein ehrlicher Schlüsselwechsel aus. Halten Sie also die Domain
+registriert, schützen Sie DNS und Webserver so sorgfältig wie Ihr Online-Banking, und
+wenn Sie die Domain verlieren, sagen Sie es Ihren Partnern auf einem anderen Weg.
+
+### Brauche ich ein Zertifikat oder ein Konto?
+
+Keine Zertifizierungsstelle, kein Konto, keine Gebühr, keine Anmeldung bei irgendwem.
+Sie brauchen eine Domain, die Sie kontrollieren, und eines von beidem: einen Webserver,
+der eine kleine Datei über HTTPS ausliefert (er braucht dafür sein gewöhnliches
+TLS-Zertifikat), oder das Recht, einen DNS-TXT-Eintrag zu setzen. Der
+Signaturschlüssel entsteht auf Ihrem eigenen Rechner.
+
+### Wer kann die Datei lesen?
+
+Jeder, der sie bekommt. Eine BIX-Datei ist nicht verschlüsselt, und eine Signatur
+verbirgt nichts. Senden Sie die vollständige Datei nur an Geschäftspartner. Wenn Sie
+eine Datei auf Ihre öffentliche Website stellen, nehmen Sie nur auf, was ohnehin in
+Ihrem Impressum steht. Eine namentlich genannte Ansprechperson ist ein
+personenbezogenes Datum: Funktionspostfächer sind die bessere Wahl. Siehe
+Spezifikation, Abschnitt 9.
+
+### Was beweist eine Signatur nicht?
+
+- Sie beweist nicht, dass die Domain dem Unternehmen gehört, das in der Datei steht. Eine Signatur zeigt, dass die Datei von demjenigen kommt, der den Schlüssel dieser Domain kontrolliert. Eine täuschend ähnliche Domain (`muster-gmbh-rechnung.example` statt `muster-gmbh.example`) ergibt eine gültige, bestätigte Datei. Ein Mensch muss die Domain ansehen.
+- Sie beweist nicht, dass die Bankverbindung dem Unternehmen gehört. Keine Bank hat etwas bestätigt. Das prüft die Empfängerüberprüfung der Banken.
+- Über einen Erstkontakt sagt sie nicht mehr als den Namen der Domain. Der Schutz vor einer geänderten Bankverbindung beginnt mit der zweiten Datei, und nur in einer Software, die die erste aufbewahrt.
+- Die Zeitangabe in einer Signatur schreibt der Unterzeichner selbst. Sie beweist keinen Zeitpunkt.
+- „Valid, key unknown“ ist nicht „confirmed“. Ohne einen Schlüsselabruf über HTTPS oder DNS kann kein Leser sagen, dass eine Domain hinter einem Schlüssel steht.
+
+### Wie ändere ich meine Bankverbindung, ohne meine Kunden zu beunruhigen?
+
+Erstellen Sie die nächste Revision mit dem neuen Konto und signieren Sie sie mit
+demselben Schlüssel, der die Datei signiert hat, die Ihre Partner aufbewahren. Eine
+Software, die die frühere Datei aufbewahrt, meldet dann `iban-changed`: „Tell the
+person“, also den Menschen informieren. Ist die neue Datei unsigniert oder mit einem
+Schlüssel signiert, den der Empfänger nicht mit Ihrer früheren Datei verbinden kann,
+lautet die Meldung `iban-changed-unproven`: „Stop. Confirm by phone, on a number
+already known, before paying.“ Wechseln Sie Schlüssel und Bankverbindung nicht in einem
+Schritt. Schritte und Befehle stehen im
+[Leitfaden für Absender](leitfaden-senden.md#7-bankverbindung-ändern).
+
+Rechnen Sie trotzdem mit einem Anruf. Eine sorgfältige Kreditorenbuchhaltung lässt
+sich jede geänderte Bankverbindung bestätigen, und bei großen Beträgen ersetzt eine
+signierte Datei das nicht.
+
+### Dateiname und Medientyp?
+
+Der Name endet auf `.bix`. Der Standardname ist der Firmenname plus die ersten acht
+Ziffern des Inhalts-Hashs: `Muster-GmbH-211df962.bix`. An den acht Ziffern erkennt
+man zwei Fassungen auf einen Blick. Sie sind keine Sicherheitsprüfung, und eine Datei
+darf jeden Namen tragen.
+
+Ein Medientyp ist noch nicht registriert. Die Spezifikation nennt in Abschnitt 1
+einen vorläufigen Herstellertyp. Rechnen Sie damit, dass er sich ändert, sobald ein
+Typ registriert ist. Auch die Pfade `/.well-known/bix-keys.json` und
+`/.well-known/bix.bix` sind bei der IANA nicht registriert. Die Endung `.bix` wird
+außerdem von einigen anderen Dateiformaten benutzt, die mit BIX nichts zu tun haben.
+Ein Doppelklick kann deshalb auf manchen Rechnern ein anderes Programm öffnen.
+
+### Lizenz?
+
+Spezifikation, Schema, Feldzuordnung, Beispiele, diese Dokumentation und die Papiere
+stehen unter CC BY 4.0. Das Referenzwerkzeug und die Tests stehen unter der
+MIT-Lizenz. Jeder darf das Format umsetzen, eine Erlaubnis ist nicht nötig. Siehe
+[LICENSE](../../LICENSE).
+
+### Gibt es eine Umsetzung?
+
+Das Referenzwerkzeug in diesem Repository (TypeScript, Kommandozeile) und eine zweite,
+unabhängige Prüfung des Kerns in Python. Eine erste Umsetzung in einem Büroprogramm
+für den Desktop ist in Arbeit.
+
+### Wie melde ich einen Fehler oder einen Hinweis?
+
+Eröffnen Sie ein Issue unter https://github.com/max-hester/bix.

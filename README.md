@@ -5,16 +5,37 @@ invoice it or pay it.
 
 A `.bix` file carries the legal name, address, tax numbers, register entry, bank
 accounts, the e-invoice address and the right contacts. It travels as a mail
-attachment or inside a PDF. It can be signed, so the receiver can check that it
-comes from the company's own domain and that nobody changed it on the way.
+attachment or inside a PDF. It can be signed with a key that the company publishes
+under its own domain. The receiver can then check that the file comes from whoever
+controls that domain's key and that nobody changed it on the way.
 
 It is a cross of a vCard, the party data of an e-invoice (EN 16931), a company
 imprint and a trust check.
 
 ## Why
 
-- Master data is typed by hand from mail footers and PDFs. For e-invoices it must be exact, or the invoice bounces.
-- "Our bank details have changed" in a forged mail is the standard invoice fraud. A signed file from the company's own domain, held against the one already on record, catches it.
+- Master data is typed by hand from mail footers and PDFs. For e-invoices it must be exact.
+- "Our bank details have changed" in a forged mail is a known invoice fraud. Software that holds the earlier file of a partner and applies section 8 of the specification sees whether a new file with another bank account comes from the same signer. Without a held file there is nothing to compare.
+
+What a signature does not prove: that the domain belongs to the company named (a
+look-alike domain yields a valid file), or that the bank account belongs to the
+company (that is what the banks' Verification of Payee checks; BIX and that check are
+complements). The cryptography and the key under the domain are not new: DKIM,
+`did:web` and W3C Verifiable Credentials with `eddsa-jcs-2022` use the same parts. We
+found no standard or product that combines these parts with company master data and
+a rule for a changed bank account.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [docs/README.md](docs/README.md) | The documentation guide: what to read in which order, a glossary and an FAQ. |
+| [docs/guide-send.md](docs/guide-send.md) | Hand out your own file: make, sign, publish the key, attach, change keys and bank details. |
+| [docs/guide-receive.md](docs/guide-receive.md) | Receive and check a file: the four results, the changed bank account, what stays manual. |
+| [docs/guide-implement.md](docs/guide-implement.md) | For developers: canonical JSON, hash, signature, key lookup, the continuity rule, test vectors, a checklist. |
+| [docs/de/README.md](docs/de/README.md) | Dokumentation auf Deutsch, with [Leitfaden senden](docs/de/leitfaden-senden.md) and [Leitfaden empfangen](docs/de/leitfaden-empfangen.md). |
+| White paper | [English](papers/BIX-whitepaper.en.md) ([PDF](papers/BIX-whitepaper.en.pdf)), [Deutsch](papers/BIX-whitepaper.de.md) ([PDF](papers/BIX-whitepaper.de.pdf)) |
+| One-pager | [English](papers/BIX-onepager.en.md) ([PDF](papers/BIX-onepager.en.pdf)), [Deutsch](papers/BIX-onepager.de.md) ([PDF](papers/BIX-onepager.de.pdf)) |
 
 ## What is here
 
@@ -26,6 +47,8 @@ imprint and a trust check.
 | `examples/` | A GmbH, a sole trader, a town: unsigned, signed, tampered, and a genuine and a forged change of bank details. |
 | `tool/` | The reference implementation in TypeScript and the `bix` command. |
 | `test/` | Test vectors, the tests, and a second implementation in Python. |
+| `docs/` | Guides for senders, receivers and developers, in English and German. |
+| `papers/` | White paper and one-pager, in English and German, as Markdown and PDF. `papers/build.sh` makes the PDFs. |
 
 ## The file in short
 
@@ -75,9 +98,10 @@ made with them proves nothing.
 
 ## Licence
 
-The specification, schema, mapping and examples: CC BY 4.0. The tool and the tests:
-MIT. See `LICENSE`. Anyone may implement the format.
+The specification, schema, mapping, examples, documentation and papers: CC BY 4.0.
+The tool and the tests: MIT. See `LICENSE`. Anyone may implement the format.
 
 ## Status
 
-Draft 1, 05.12.2026. No media type registered yet. Comments are welcome as issues.
+Draft 1, 05.12.2026. No media type and no well-known path is registered yet. Comments
+are welcome as issues at https://github.com/max-hester/bix.

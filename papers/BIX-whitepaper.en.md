@@ -1,0 +1,62 @@
+# BIX: Business Identity Exchange
+
+Max Hester. White paper. Draft 1, 05.12.2026. Licence: CC BY 4.0.
+
+## 1. The problem
+
+**Master data is typed by hand.** A company's legal name, address, VAT ID, register entry, bank account and e-invoice address reach its partners in mail footers, PDFs and supplier forms. Someone types them into an accounting program. An e-invoice needs this data exact.
+
+**Bank details are changed by mail.** A forged message says "our bank details have changed" and names the forger's account. Credit transfer fraud in the European Economic Area was EUR 2.2 billion in 2024, and payment service users bore about 85% of the losses [1]. No source we found isolates changed bank details inside that total, so we give no figure for it. The e-invoice does not end the problem: the chamber of industry and commerce in Munich warns of manipulated e-invoices in which the account data of the invoicing party is swapped, and its advice is a manual check [2].
+
+## 2. The idea
+
+One small file in which a company states its own master data, signed with a key that the company's own domain publishes. A receiver keeps the file. When a later file names another bank account, the receiver's software checks whether it comes from the same signer. It does so when the master data is changed, before a payment exists. No bank, register, vendor or account stands in between.
+
+## 3. How it works
+
+- **The file.** One JSON object in a file ending in `.bix`: legal name, address, tax numbers, register entry, bank accounts, e-invoice routing (formats, mailbox, Peppol ID, Leitweg-ID) and contacts. The fields map to the business terms of EN 16931. The file travels as a mail attachment or embedded in a PDF, beside the XML of a ZUGFeRD invoice.
+- **The hash.** SHA-256 over the data in canonical JSON (RFC 8785, without fractions). The same data always gives the same hash. Its first eight digits are in the default file name: `Muster-GmbH-211df962.bix`.
+- **The signature.** Ed25519 (RFC 8032) over the hash, the signing domain, the key and a time. Signing is optional. An unsigned file still saves the typing.
+- **The key under the domain.** The company publishes its public key at `https://<domain>/.well-known/bix-keys.json`, with a start date, an end date and a revocation mark, or in a DNS TXT record at `_bix.<domain>`. A reader fetches it over HTTPS with a valid certificate.
+- **The check.** It ends in one of four results: "Valid, domain confirmed", "Valid, key unknown", "Unsigned", "Invalid". A reader names the domain ("Signed by muster-gmbh.example") and never says just "verified". From an invalid file no data is taken.
+- **The comparison with the held file.** A receiver keeps the file it took the data from. A new file continues the held one if it is signed by a key that also signed the held file, or is confirmed under a domain that signed it. If the IBANs differ and the new file does not continue the held one, the code is `iban-changed-unproven`: "Stop. Confirm by phone, on a number already known, before paying." If it does continue, the code is `iban-changed`: "Tell the person." An unsigned file that replaces a signed one counts as a change of signer.
+
+## 4. What it proves and what it does not
+
+| A BIX file shows | A BIX file does not show |
+|---|---|
+| The data is unchanged since it was signed. This check needs no network. | That the domain belongs to the company named. A look-alike domain yields a valid, confirmed file. A person must read the domain. |
+| "Confirmed": the file comes from whoever controls the key of the named domain today. This needs one key lookup over HTTPS or DNS. | That the bank account belongs to the company. No bank has confirmed anything. |
+| With a held file: a new file comes from the same signer as before. Against a key already held this needs no network. | Anything about a first contact beyond the domain name. Without a held file there is nothing to compare. |
+| | Anything, if the domain's web server or DNS is taken over. The time in a signature proves no time. |
+
+A changed bank account is caught only by software that holds the earlier file and applies section 8 of the specification. One advantage is real: the signing key need not sit in the mail system, so a broken-into mailbox alone gives no validly signed file.
+
+## 5. Beside existing systems
+
+None of the parts is new. Canonical JSON, SHA-256 and Ed25519 are the parts of the W3C suite `eddsa-jcs-2022`. A key under the sender's domain is the pattern of DKIM and of `did:web`. "DKIM for a data file" is a fair short description. What we found nowhere else is the combination: a fixed set of master data fields with bank account and e-invoice routing, signed by the company itself under a key of its own domain, with a written rule for a changed IBAN. We found no standard or product that combines these parts. The search was broad, not exhaustive. No patent search was done, and the pilots of the EU wallets were not checked for a bank account attestation.
+
+| System | What it does | How BIX sits beside it |
+|---|---|---|
+| Verification of Payee (banks, euro area, since 09.10.2025) [3] | Checks payee name against IBAN before a credit transfer. Results: match, close match, no match, other. | Complement. VoP answers "does this name hold this account", which BIX cannot. BIX answers "same signer as before", earlier, when master data changes, and carries the data. Companies that submit transfers as a package can opt out of VoP; at Deutsche Bank 76% to 84% of such files ran opted out from October 2025 to January 2026 [4]. |
+| E-invoice (EN 16931, Peppol) [5] | Carries seller, buyer and bank account as structured data. Peppol signs the message with the certificate of the sending access point. | BIX uses the same fields and adds a signature of the company itself. It can sit inside the invoice PDF. It changes nothing in the invoice. |
+| vLEI and the European Business Wallet [6][7] | Signed company identity from an issuer chain or a wallet. The wallet is a Commission proposal of 19.11.2025, still in procedure on 07.12.2026. | Stronger on who a company is than a domain can be. We found no bank account in either. If a wallet one day carries an account attestation, it answers the account question better than BIX. |
+| W3C Verifiable Credentials 2.0 [8] | A signed envelope for any claim; Recommendations since 15.05.2025. | Closest relative by mechanism: a self-issued credential with a `did:web` issuer and an `eddsa-jcs-2022` proof. It defines no master data fields and no rule for a replaced file. `did:web` is not a W3C Recommendation [9]. |
+
+## 6. Status and how to take part
+
+BIX 1.0 is Draft 1 of 05.12.2026. No media type is registered, and the well-known paths are not registered with IANA [9]. The repository holds the specification, a JSON Schema, examples, a reference tool in TypeScript, test vectors and a second check of the core in Python. A first implementation in a desktop office program is in work. The specification is under CC BY 4.0, the tool under MIT. Anyone may implement the format.
+
+Read the specification, run the test vectors, and open an issue at https://github.com/max-hester/bix. Wanted most: review of sections 7, 8 and 11 by people who run payment controls.
+
+## References (as of 07.12.2026)
+
+1. European Banking Authority, press release on the joint EBA and ECB report on payment fraud (figures for 2024). https://www.eba.europa.eu/publications-and-media/press-releases/joint-eba-ecb-report-payment-fraud-strong-authentication-remains-effective-fraudsters-are-adapting
+2. IHK München, "Achtung: manipulierte E-Rechnung". https://www.ihk-muenchen.de/magazin/betrieb-und-praxis/digitalisierung/achtung-manipulierte-e-rechnung.html
+3. European Central Bank, Instant Payments Regulation. https://www.ecb.europa.eu/paym/retail/instant_payments/html/instant_payments_regulation.en.html
+4. Deutsche Bank, flow briefing "Verification of Payee". https://flow.db.com/files/documents/more/publications/flow-briefing/Deutsche-Bank-flow-briefing-Verification-of-Payee.pdf
+5. Peppol AS4 profile. https://docs.peppol.eu/edelivery/as4/specification
+6. GLEIF, list of Qualified vLEI Issuers. https://www.gleif.org/en/vlei/get-a-vlei-list-of-qualified-vlei-issuing-organizations
+7. EUR-Lex, procedure 2025/0358 (European Business Wallet). https://eur-lex.europa.eu/procedure/EN/2025_358
+8. W3C, "The Verifiable Credentials 2.0 family of specifications is now a W3C Recommendation". https://www.w3.org/news/2025/the-verifiable-credentials-2-0-family-of-specifications-is-now-a-w3c-recommendation
+9. IANA, Well-Known URIs registry. https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml

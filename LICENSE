@@ -1,7 +1,8 @@
 BIX is published under two licences.
 
-1. The specification, the JSON Schema, the field mapping and the examples
-   (everything under spec/ and examples/, and README.md)
+1. The specification, the JSON Schema, the field mapping, the examples, the
+   documentation and the papers
+   (everything under spec/, examples/, docs/ and papers/, and README.md)
    are licensed under the Creative Commons Attribution 4.0 International
    licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
    Copyright (c) 2026 Max Hester.
